@@ -27,6 +27,8 @@ import com.mobilerun.portal.R
 import com.mobilerun.portal.modes.AssistantMode
 import com.mobilerun.portal.modes.GamePicker
 import com.mobilerun.portal.modes.ModeStore
+import com.mobilerun.portal.skydive.recording.SessionRecorder
+import com.mobilerun.portal.skydive.recording.GamePlaybackCapture
 import com.mobilerun.portal.service.MobilerunAccessibilityService
 import com.mobilerun.portal.ui.MainActivity
 import org.json.JSONObject
@@ -127,6 +129,11 @@ class SkydiveService : Service() {
     private var a11y: AccessibilityService? = null
     private var muted = false
     private var voice: SkydiveVoice? = null
+    private enum class RecordingPhase { Idle, Starting, Active, Stopping }
+    private var recordingPhase = RecordingPhase.Idle // worker thread only
+    private var recordingGeneration = 0L
+    @Volatile private var recorder: SessionRecorder? = null
+    private var gameAudio: GamePlaybackCapture? = null
     private var speaking = false
     private var onSpeaker = false
     @Volatile private var finished = false
@@ -153,7 +160,11 @@ class SkydiveService : Service() {
             ACTION_SAY -> {
                 val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
                 worker.post {
-                    if (session?.say(text) != true) main.post { Toast.makeText(this, portalText(R.string.skydive_say_busy), Toast.LENGTH_SHORT).show() }
+                    when (RecordingCommand.parse(text)) {
+                        RecordingCommand.START -> changeRecording(start = true)
+                        RecordingCommand.STOP -> changeRecording(start = false)
+                        null -> if (session?.say(text) != true) main.post { Toast.makeText(this, portalText(R.string.skydive_say_busy), Toast.LENGTH_SHORT).show() }
+                    }
                 }
             }
             ACTION_START -> begin(intent)
@@ -194,7 +205,7 @@ class SkydiveService : Service() {
             return
         }
         a11y = service
-        val view = SkydiveOverlay(service, onStop = { stop(this) }, onToggleMic = ::toggleMic, onType = ::openSay)
+        val view = SkydiveOverlay(service, onStop = { stop(this) }, onToggleMic = ::toggleMic, onType = ::openSay, onToggleRecording = ::toggleRecording)
         overlay = view
         view.show()
         view.setStatus(portalText(R.string.skydive_connecting))
@@ -221,6 +232,9 @@ class SkydiveService : Service() {
             voice = SkydiveVoice(this,
                 speaking = { on -> worker.post { speaking = on; applyMic() } },
                 captionFinished = { id -> main.post { view.dismissCaption(id) } },
+                recordingAccepts = { recorder?.accepting == true },
+                recordReply = { pcm, rate, timestamp -> recorder?.takeIf { it.accepting }?.offerReply(pcm, rate, timestamp) },
+
             )
             val link = SkydivePeer(this, true, projection, pictures, peerEvents)
             peer = link
@@ -272,6 +286,7 @@ class SkydiveService : Service() {
             peer?.startCapture(w, h)
             applyMic()
             SkydiveState.set(SkydiveState.Phase.Live(muted))
+            renderRecording()
             update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
             worker.post(watch)
             worker.postDelayed({ finish(portalText(R.string.skydive_error_time_limit), false, userStop = false) }, MAX_SESSION_MS)
@@ -379,6 +394,104 @@ class SkydiveService : Service() {
         }
     }
 
+    /** Independent recorder state. Starting/stopping a recording never tears down WebRTC. */
+    private fun toggleRecording() = worker.post {
+        when (recordingPhase) {
+            RecordingPhase.Idle -> changeRecording(start = true)
+            RecordingPhase.Active -> changeRecording(start = false)
+            RecordingPhase.Starting, RecordingPhase.Stopping -> Unit
+        }
+    }.let { Unit }
+
+    private fun recordToast(resource: Int) {
+        main.post { Toast.makeText(this, portalText(resource), Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun renderRecording() {
+        val available = !finished && !cancelled && session?.active == true && peer != null
+        val phase = recordingPhase
+        main.post {
+            overlay?.setRecording(available,
+                phase == RecordingPhase.Active || phase == RecordingPhase.Stopping,
+                phase == RecordingPhase.Starting || phase == RecordingPhase.Stopping)
+        }
+    }
+
+    private fun onRecordingEvent(generation: Long, event: SessionRecorder.ResultEvent) {
+        // A terminal notification must survive session teardown/worker shutdown.
+        when (event) {
+            is SessionRecorder.ResultEvent.Saved -> recordToast(R.string.skydive_record_saved)
+            SessionRecorder.ResultEvent.Failed -> recordToast(R.string.skydive_record_error)
+            SessionRecorder.ResultEvent.Started -> Unit
+        }
+        worker.post {
+            if (finished || generation != recordingGeneration) return@post
+            when (event) {
+                SessionRecorder.ResultEvent.Started -> {
+                    if (recordingPhase == RecordingPhase.Starting) recordingPhase = RecordingPhase.Active
+                }
+                is SessionRecorder.ResultEvent.Saved, SessionRecorder.ResultEvent.Failed -> {
+                    peer?.setRecorder(null)
+                    gameAudio?.close()
+                    gameAudio = null
+                    recorder = null
+                    recordingPhase = RecordingPhase.Idle
+                }
+            }
+            renderRecording()
+        }
+    }
+
+    private fun changeRecording(start: Boolean) {
+        val link = peer
+        if (finished || cancelled || session?.active != true || link == null) {
+            recordToast(R.string.skydive_record_no_session)
+            return
+        }
+        if (start) {
+            if (recordingPhase != RecordingPhase.Idle) return
+            try {
+                val generation = ++recordingGeneration
+                val target = SessionRecorder(this) { event -> onRecordingEvent(generation, event) }.also { recorder = it }
+                if (!target.start()) {
+                    recorder = null
+                    target.close()
+                    recordToast(R.string.skydive_record_error)
+                    return
+                }
+                recordingPhase = RecordingPhase.Starting
+                link.setRecorder(target)
+                link.currentProjection()?.let { projection ->
+                    gameAudio = GamePlaybackCapture(projection, target).also { it.start() }
+                }
+                // Request a keyframe only during explicit recording startup, without touching the normal encoder cadence.
+                repeat(3) { index ->
+                    worker.postDelayed({
+                        if (recordingPhase == RecordingPhase.Starting && recorder === target && target.accepting) link.requestRecordingKeyFrame()
+                    }, 1000L * (index + 1))
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Local recorder couldn't start", e)
+                link.setRecorder(null)
+                gameAudio?.close()
+                gameAudio = null
+                recorder?.close()
+                recorder = null
+                recordingGeneration++
+                recordingPhase = RecordingPhase.Idle
+                recordToast(R.string.skydive_record_error)
+            }
+        } else {
+            if (recordingPhase == RecordingPhase.Idle || recordingPhase == RecordingPhase.Stopping) return
+            recordingPhase = RecordingPhase.Stopping
+            link.setRecorder(null)
+            gameAudio?.close()
+            gameAudio = null
+            recorder?.stop()
+        }
+        renderRecording()
+    }
+
     private fun toggleMic() {
         worker.post {
             synchronized(localMicGate) {
@@ -432,6 +545,13 @@ class SkydiveService : Service() {
         // That may have dropped onDestroy's quit: the thread must still end.
         if (destroyed) thread.quitSafely()
         if (userStop) session?.stop() else session?.end(null, false)
+        // End only the local MP4, finalize it asynchronously before releasing the shared stream.
+        peer?.setRecorder(null)
+        gameAudio?.close()
+        gameAudio = null
+        recorder?.close()
+        recorder = null
+        recordingPhase = RecordingPhase.Idle
         voice?.close()
         voice = null
         if (onSpeaker && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getSystemService(AudioManager::class.java)?.clearCommunicationDevice()

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skydive_record_start">Начать запись экрана</string>
+    <string name="skydive_record_stop">Остановить запись экрана</string>
+    <string name="skydive_record_starting">Начинается запись экрана…</string>
+    <string name="skydive_record_active">Идёт запись экрана</string>
+    <string name="skydive_record_stopping">Завершение записи экрана…</string>
+    <string name="skydive_record_saved">Запись экрана сохранена в Галерее</string>
+    <string name="skydive_record_error">Не удалось сохранить запись экрана</string>
+    <string name="skydive_record_no_session">Запись экрана доступна во время сеанса ассистента</string>
+</resources>

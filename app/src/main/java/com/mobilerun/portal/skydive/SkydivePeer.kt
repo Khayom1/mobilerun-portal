@@ -3,6 +3,8 @@ package com.mobilerun.portal.skydive
 import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjection
+import android.media.AudioFormat
+import com.mobilerun.portal.skydive.recording.SessionRecorder
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -39,6 +41,7 @@ import org.webrtc.audio.JavaAudioDeviceModule
 import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The WebRTC side of a session: screen video (H.264, every picture stamped), the microphone in voice
@@ -75,6 +78,9 @@ internal class SkydivePeer(
     private val stamps = CaptureStamp(System.currentTimeMillis(), System.nanoTime())
     private val gathered = CountDownLatch(1)
     @Volatile private var closed = false
+    @Volatile private var recorder: SessionRecorder? = null
+    @Volatile private var micEnabled = false
+    private val recordingKeyFrame = AtomicBoolean(false)
 
     /** Capture time of the newest screen frame, on the monotonic clock. */
     @Volatile var lastFrameNs = 0L
@@ -89,6 +95,26 @@ internal class SkydivePeer(
         adm = JavaAudioDeviceModule.builder(context)
             .setUseHardwareAcousticEchoCanceler(true)
             .setUseHardwareNoiseSuppressor(true)
+            // Existing native AudioRecord buffer: no second mic and no PCM copy unless recording.
+            // Keep WebRTC's buffer position/content and capture timestamp unchanged.
+            .setAudioBufferCallback { buffer, format, channels, rate, bytes, timestamp ->
+                val target = recorder
+                if (micEnabled && target?.accepting == true && format == AudioFormat.ENCODING_PCM_16BIT &&
+                    rate in 8000..96000 && channels in 1..2 && bytes in 1..16384 && bytes <= buffer.capacity()) {
+                    runCatching {
+                        val pcm = ByteArray(bytes)
+                        val view = buffer.duplicate()
+                        view.clear()
+                        view.limit(bytes)
+                        view.get(pcm)
+                        val now = System.nanoTime()
+                        val duration = bytes.toLong() * 1_000_000_000L / (2L * channels * rate)
+                        val startNs = if (timestamp in (now - 1_000_000_000L)..now) timestamp else now - duration
+                        target.offerMic(pcm, rate, channels, startNs)
+                    }
+                }
+                timestamp
+            }
             .createAudioDeviceModule()
         factory = PeerConnectionFactory.builder()
             .setAudioDeviceModule(adm)
@@ -181,12 +207,29 @@ internal class SkydivePeer(
     }
 
     fun setMicOn(on: Boolean) {
+        // Disable the recording feed before muting; its source includes raw native samples.
+        if (!on) micEnabled = false
         mic?.setEnabled(on)
+        if (on) micEnabled = true
+    }
+
+    fun setRecorder(target: SessionRecorder?) {
+        recorder = target
+        recordingKeyFrame.set(target != null)
+    }
+
+    fun currentProjection(): MediaProjection? = capturer?.mediaProjection
+
+    fun requestRecordingKeyFrame() {
+        if (recorder?.accepting == true) recordingKeyFrame.set(true)
     }
 
     fun close() {
         if (closed) return
         closed = true
+        micEnabled = false
+        recorder = null
+        recordingKeyFrame.set(false)
         runCatching { capturer?.stopCapture() }
         runCatching { capturer?.dispose() }
         channel?.unregisterObserver()
@@ -283,7 +326,10 @@ internal class SkydivePeer(
         override fun initEncode(settings: VideoEncoder.Settings, callback: VideoEncoder.Callback): VideoCodecStatus =
             inner.initEncode(settings) { image, info -> callback.onEncodedFrame(stamp(image), info) }
         override fun release(): VideoCodecStatus = inner.release()
-        override fun encode(frame: VideoFrame, info: VideoEncoder.EncodeInfo): VideoCodecStatus = inner.encode(frame, info)
+        override fun encode(frame: VideoFrame, info: VideoEncoder.EncodeInfo): VideoCodecStatus {
+            val requested = recorder?.accepting == true && recordingKeyFrame.compareAndSet(true, false)
+            return inner.encode(frame, if (requested) VideoEncoder.EncodeInfo(arrayOf(EncodedImage.FrameType.VideoFrameKey)) else info)
+        }
         override fun setRateAllocation(allocation: VideoEncoder.BitrateAllocation, framerate: Int): VideoCodecStatus =
             inner.setRateAllocation(allocation, framerate)
         override fun setRates(parameters: VideoEncoder.RateControlParameters): VideoCodecStatus = inner.setRates(parameters)
@@ -296,6 +342,14 @@ internal class SkydivePeer(
     private fun stamp(image: EncodedImage): EncodedImage {
         val data = ByteArray(image.buffer.remaining())
         image.buffer.duplicate().get(data)
+        // The immutable original H264 bytes are already copied by the existing stamping path.
+        // A bounded recorder queue consumes them off-thread; no re-encode or disk I/O here.
+        recorder?.takeIf { it.accepting }?.let { target ->
+            runCatching {
+                target.offerVideo(data, image.encodedWidth, image.encodedHeight, image.captureTimeNs,
+                    image.frameType == EncodedImage.FrameType.VideoFrameKey, image.rotation)
+            }
+        }
         val stamp = stamps.next(image.captureTimeNs)
         pictures.add(stamp, image.encodedWidth, image.encodedHeight, image.captureTimeNs)
         val out = CaptureStamp.insert(data, CaptureStamp.sei(stamp, stamps.elapsedUs(image.captureTimeNs)))

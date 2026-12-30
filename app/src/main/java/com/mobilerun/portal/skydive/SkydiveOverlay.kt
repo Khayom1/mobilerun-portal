@@ -37,6 +37,7 @@ internal class SkydiveOverlay(
     private val onStop: () -> Unit,
     private val onToggleMic: () -> Unit,
     private val onType: () -> Unit,
+    onToggleRecording: () -> Unit = {},
 ) {
     private val wm = service.getSystemService(WindowManager::class.java)!!
     private val density = service.resources.displayMetrics.density
@@ -74,7 +75,9 @@ internal class SkydiveOverlay(
     private var captionOnDock = false
     private val captionDone = Runnable { dismissCaption() }
     private val appearance = DockAppearancePrefs(service)
-    private val bar = ControlBar(service, onToggleMic, onType, onStop)
+    private val bar = ControlBar(service, onToggleMic, onType, onStop, onToggleRecording).apply {
+        setRecording(available = false, active = false, busy = false)
+    }
     // One listener while visible; no work in pointer, model, audio or screen capture paths.
     private val styleChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         if (!closed) bar.applyAppearance(appearance.read())
@@ -198,6 +201,10 @@ internal class SkydiveOverlay(
     }
 
     fun setMic(available: Boolean, muted: Boolean) = bar.setMic(available, muted)
+
+    fun setRecording(available: Boolean, active: Boolean, busy: Boolean) {
+        if (!closed) bar.setRecording(available, active, busy)
+    }
 
     fun movePointer(x: Float, y: Float, press: Boolean = false) = pointer.moveTo(x, y, press)
 

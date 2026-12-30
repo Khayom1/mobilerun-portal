@@ -4,11 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DockAppearanceTest {
-    @Test fun defaultsPreserveOriginalFootprint() {
+    @Test fun defaultFootprintIncludesRecordingButton() {
         val style = DockAppearance.decode(null, 100)
         assertEquals(DockAppearance(), style)
-        assertEquals(168, style.size.widthDp)
+        assertEquals(220, style.size.widthDp)
         assertEquals(58, style.size.heightDp)
+    }
+
+    @Test fun recorderCannotStartOrStopWhileUnavailableOrBusy() {
+        for (active in listOf(false, true)) for (busy in listOf(false, true)) {
+            assertEquals(DockRecordingState.UNAVAILABLE, DockRecordingState.of(false, active, busy))
+        }
+        assertEquals(DockRecordingState.IDLE, DockRecordingState.of(true, false, false))
+        assertEquals(DockRecordingState.STARTING, DockRecordingState.of(true, false, true))
+        assertEquals(DockRecordingState.ACTIVE, DockRecordingState.of(true, true, false))
+        assertEquals(DockRecordingState.STOPPING, DockRecordingState.of(true, true, true))
+        assertEquals(setOf(DockRecordingState.IDLE, DockRecordingState.ACTIVE),
+            DockRecordingState.entries.filter { it.actionable }.toSet())
     }
 
     @Test fun preferenceValuesAreBoundedAndStable() {

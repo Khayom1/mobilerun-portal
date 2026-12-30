@@ -16,22 +16,28 @@ import kotlin.math.roundToInt
 internal class ControlBar(
     context: Context,
     onToggleMic: () -> Unit = {}, onType: () -> Unit = {}, onStop: () -> Unit = {},
+    onToggleRecording: () -> Unit = {},
 ) : LinearLayout(context) {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
     private val mic = Glyph(context, Glyph.MIC) { onToggleMic() }
     private val keys = Glyph(context, Glyph.KEYBOARD) { onType() }
+    private val record = Glyph(context, Glyph.RECORD_IDLE) { onToggleRecording() }
     private val stop = Glyph(context, Glyph.STOP) { onStop() }
 
+    private val buttons = listOf(mic, keys, record, stop)
+    private var recordState: DockRecordingState? = null
     private var lastStyle: DockAppearance? = null
 
     init {
         orientation = HORIZONTAL
         elevation = dp(8).toFloat()
-        for (g in listOf(mic, keys, stop)) addView(g)
+        for (g in buttons) addView(g)
         applyAppearance(DockAppearance())
         mic.contentDescription = context.portalText(R.string.skydive_mute)
         keys.contentDescription = context.portalText(R.string.skydive_type)
         stop.contentDescription = context.portalText(R.string.skydive_stop)
+        // Preview has inert listeners and shows the idle appearance. Live overlays start disabled.
+        setRecording(available = true, active = false, busy = false)
     }
 
     fun applyAppearance(style: DockAppearance) {
@@ -45,7 +51,7 @@ internal class ControlBar(
                 setColor(0xF2121216.toInt())
                 setStroke(dp(1), 0x33FFFFFF)
             }
-            for (g in listOf(mic, keys, stop)) {
+            for (g in buttons) {
                 g.diameterDp = size.visibleDp
                 g.layoutParams = LayoutParams(dp(size.targetDp), dp(size.targetDp)).apply {
                     setMargins(dp(size.sideGapDp), 0, dp(size.sideGapDp), 0)
@@ -54,6 +60,25 @@ internal class ControlBar(
             }
         }
         lastStyle = style
+    }
+
+    fun setRecording(available: Boolean, active: Boolean, busy: Boolean) {
+        val next = DockRecordingState.of(available, active, busy)
+        if (next == recordState) return
+        recordState = next
+        val (shape, label) = when (next) {
+            DockRecordingState.UNAVAILABLE -> Glyph.RECORD_IDLE to R.string.skydive_record_no_session
+            DockRecordingState.IDLE -> Glyph.RECORD_IDLE to R.string.skydive_record_start
+            DockRecordingState.STARTING -> Glyph.RECORD_STARTING to R.string.skydive_record_starting
+            DockRecordingState.ACTIVE -> Glyph.RECORD_ACTIVE to R.string.skydive_record_stop
+            DockRecordingState.STOPPING -> Glyph.RECORD_STOPPING to R.string.skydive_record_stopping
+        }
+        record.shape = shape
+        record.isEnabled = next.actionable
+        record.alpha = if (next == DockRecordingState.UNAVAILABLE) 0.5f else 1f
+        record.contentDescription = context.portalText(label)
+        record.tooltipText = record.contentDescription
+        record.invalidate()
     }
 
     fun setMic(available: Boolean, muted: Boolean) {
@@ -71,6 +96,10 @@ private class Glyph(context: Context, var shape: Int, click: () -> Unit) : View(
         const val MIC_OFF = 1
         const val KEYBOARD = 2
         const val STOP = 3
+        const val RECORD_IDLE = 4
+        const val RECORD_ACTIVE = 5
+        const val RECORD_STARTING = 6
+        const val RECORD_STOPPING = 7
     }
 
     var diameterDp = 46
@@ -120,6 +149,27 @@ private class Glyph(context: Context, var shape: Int, click: () -> Unit) : View(
                     canvas.drawCircle(cx - 6.3f * d + col * 4.2f * d, cy - 2.5f * d + row * 4 * d, 1.1f * d, ink)
                 }
                 canvas.drawLine(cx - 5 * d, cy + 4.3f * d, cx + 5 * d, cy + 4.3f * d, ink.apply { style = Paint.Style.STROKE })
+            }
+            RECORD_IDLE, RECORD_ACTIVE, RECORD_STARTING, RECORD_STOPPING -> {
+                // A small screen silhouette distinguishes Stop recording from End session.
+                val recording = shape == RECORD_ACTIVE || shape == RECORD_STOPPING
+                ink.color = if (recording) 0xFFFF767B.toInt() else Color.WHITE
+                ink.style = Paint.Style.STROKE
+                r.set(cx - 11 * d, cy - 8.5f * d, cx + 11 * d, cy + 8.5f * d)
+                canvas.drawRoundRect(r, 3 * d, 3 * d, ink)
+                ink.color = 0xFFFF767B.toInt()
+                if (shape == RECORD_STARTING || shape == RECORD_STOPPING) {
+                    // Static progress arc: no timer, animation or periodic redraw in the live overlay.
+                    r.set(cx - 4 * d, cy - 4 * d, cx + 4 * d, cy + 4 * d)
+                    canvas.drawArc(r, -85f, 245f, false, ink)
+                } else {
+                    ink.style = Paint.Style.FILL
+                    if (recording) {
+                        r.set(cx - 3.7f * d, cy - 3.7f * d, cx + 3.7f * d, cy + 3.7f * d)
+                        canvas.drawRoundRect(r, 1.1f * d, 1.1f * d, ink)
+                    } else canvas.drawCircle(cx, cy, 3.7f * d, ink)
+                }
+                ink.color = Color.WHITE
             }
             STOP -> {
                 ink.style = Paint.Style.FILL

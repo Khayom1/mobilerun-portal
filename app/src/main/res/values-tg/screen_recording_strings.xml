@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skydive_record_start">Оғози сабти экран</string>
+    <string name="skydive_record_stop">Қатъи сабти экран</string>
+    <string name="skydive_record_starting">Сабти экран оғоз мешавад…</string>
+    <string name="skydive_record_active">Сабти экран давом дорад</string>
+    <string name="skydive_record_stopping">Сабти экран анҷом меёбад…</string>
+    <string name="skydive_record_saved">Навори экран дар Галерея сабт шуд</string>
+    <string name="skydive_record_error">Навори экран захира нашуд</string>
+    <string name="skydive_record_no_session">Сабти экран танҳо ҳангоми суҳбат бо ёвар дастрас аст</string>
+</resources>

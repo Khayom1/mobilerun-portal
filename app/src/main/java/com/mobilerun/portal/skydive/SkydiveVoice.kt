@@ -43,6 +43,8 @@ internal class SkydiveVoice(
     context: Context,
     private val speaking: (Boolean) -> Unit,
     private val captionFinished: (Long) -> Unit,
+    private val recordingAccepts: () -> Boolean = { false },
+    private val recordReply: (FloatArray, Int, Long) -> Unit = { _, _, _ -> },
 ) {
     private val app = context.applicationContext
     private val replies = SpokenReplies(discarded = captionFinished)
@@ -196,8 +198,14 @@ internal class SkydiveVoice(
                     it.play()
                     Log.d(TAG, "First audio after ${SystemClock.elapsedRealtime() - started} ms")
                 }
-                t.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
-                frames += samples.size
+                val firstNs = if (recordingAccepts()) queuedStartNs(t, frames) else 0L
+                val written = t.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
+                if (written > 0) {
+                    if (firstNs != 0L && live(turn) && recordingAccepts()) {
+                        runCatching { recordReply(if (written == samples.size) samples else samples.copyOf(written), t.sampleRate, firstNs) }
+                    }
+                    frames += written
+                }
             }
             out?.let { t ->
                 drain(t, frames, turn)
@@ -251,9 +259,13 @@ internal class SkydiveVoice(
                 }
                 var offset = 0
                 while (live(turn) && offset < samples.size) {
+                    val firstNs = if (recordingAccepts()) queuedStartNs(t, frames) else 0L
                     val n = t.write(samples, offset, samples.size - offset, AudioTrack.WRITE_NON_BLOCKING)
                     if (n < 0) throw IllegalStateException("Audio output")
                     if (n == 0) Thread.sleep(10L) else {
+                        if (firstNs != 0L && live(turn) && recordingAccepts()) {
+                            runCatching { recordReply(samples.copyOfRange(offset, offset + n), t.sampleRate, firstNs) }
+                        }
                         frames += n
                         offset += n
                     }
@@ -305,6 +317,12 @@ internal class SkydiveVoice(
     }
 
     /** Waits until everything written has been heard, or the reply is cut. */
+    /** Approximate onset of the next queued PCM block using the live playout cursor. */
+    private fun queuedStartNs(t: AudioTrack, writtenFrames: Long): Long {
+        val queued = (writtenFrames - (t.playbackHeadPosition.toLong() and 0xffffffffL)).coerceAtLeast(0L)
+        return System.nanoTime() + queued * 1_000_000_000L / t.sampleRate
+    }
+
     private fun drain(t: AudioTrack, frames: Long, turn: Int) {
         val deadline = SystemClock.elapsedRealtime() + frames * 1000 / t.sampleRate + 1_000
         while (live(turn) && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < deadline) {
@@ -317,8 +335,36 @@ internal class SkydiveVoice(
         val tts = system ?: openSystem() ?: return
         if (!useLanguage(tts, language)) return
         val done = CountDownLatch(1)
+        var rate = 0
+        var format = 0
+        var channels = 0
+        var nextNs = 0L
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
+            @Synchronized override fun onBeginSynthesis(utteranceId: String?, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) {
+                rate = sampleRateInHz; format = audioFormat; channels = channelCount
+                nextNs = 0L
+            }
+            @Synchronized override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
+                if (!live(turn) || !recordingAccepts() || rate !in 8000..96000 || channels !in 1..2 ||
+                    format != AudioFormat.ENCODING_PCM_16BIT || audio == null || audio.isEmpty() || audio.size > 262144) {
+                    nextNs = 0L
+                    return
+                }
+                runCatching {
+                    val pcm = java.nio.ByteBuffer.wrap(audio).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    val count = audio.size / (2 * channels)
+                    if (count <= 0) return@runCatching
+                    val floats = FloatArray(count) {
+                        var sum = 0
+                        repeat(channels) { sum += pcm.short.toInt() }
+                        sum / (32768f * channels)
+                    }
+                    val first = if (nextNs == 0L) System.nanoTime() else nextNs
+                    nextNs = first + count.toLong() * 1_000_000_000L / rate
+                    recordReply(floats, rate, first)
+                }
+            }
             override fun onDone(utteranceId: String?) = done.countDown()
             override fun onStop(utteranceId: String?, interrupted: Boolean) = done.countDown()
             override fun onError(utteranceId: String?, errorCode: Int) = done.countDown()
