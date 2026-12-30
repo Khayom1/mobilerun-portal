@@ -16,7 +16,9 @@ internal object ModeDocument {
             }
             entries.put(item)
         }
-        return JSONObject().put("schema", 1).put("entries", entries).toString().toByteArray(Charsets.UTF_8)
+        val root = JSONObject().put("schema", 1).put("entries", entries)
+        if (book.installedPresetIds.isNotEmpty()) root.put("installedPresets", JSONArray(book.installedPresetIds.sorted()))
+        return root.toString().toByteArray(Charsets.UTF_8)
     }
 
     fun decode(raw: ByteArray): ModeBook {
@@ -34,6 +36,10 @@ internal object ModeDocument {
                 o.getString("wake"), o.getString("instructions"), game)
         }
         require(entries.distinctBy { it.id }.size == entries.size && entries.distinctBy { it.wake }.size == entries.size)
-        return ModeBook(entries)
+        val presets = root.optJSONArray("installedPresets")?.let { array ->
+            require(array.length() <= 32)
+            (0 until array.length()).map { array.getString(it) }.toSet()
+        } ?: emptySet()
+        return ModeBook(entries, installedPresetIds = presets)
     }
 }

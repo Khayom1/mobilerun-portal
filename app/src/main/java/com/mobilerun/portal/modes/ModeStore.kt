@@ -21,7 +21,17 @@ internal object ModeStore {
                 file.failWrite(output)
                 throw e
             }
-        }).also { current = it }
+        }).also { repo ->
+            // Optional owner-only build asset. Initialize lazily; never send it until the mode is chosen.
+            if (context.assets.list("").orEmpty().contains(VideoModePreset.ASSET)) {
+                val existing = repo.read()
+                if (VideoModePreset.ID !in existing.installedPresetIds && existing.entries.size < ModeBook.MAX_MODES) {
+                    val script = context.assets.open(VideoModePreset.ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    repo.update { VideoModePreset.install(it, script) }
+                }
+            }
+            current = repo
+        }
     }
 
     @Synchronized fun read(context: Context) = repository(context).read()

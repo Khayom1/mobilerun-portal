@@ -22,6 +22,7 @@ internal class InvalidMode(val problem: ModeProblem) : IllegalArgumentException(
 internal data class ModeBook(
     val entries: List<AssistantMode> = emptyList(),
     val selectedId: String? = null,
+    val installedPresetIds: Set<String> = emptySet(),
 ) {
     val active: AssistantMode? get() = entries.firstOrNull { it.id == selectedId }
     fun get(id: String) = entries.firstOrNull { it.id == id }

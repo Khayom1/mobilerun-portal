@@ -35,6 +35,9 @@ internal class ModeActivationCommand private constructor(
             val normalized = WakePhrase.normalize(text)
             val alias = WakePhrase.aliases.firstOrNull { normalized.startsWith(it + " ") }
             val command = if (alias == null) normalized else normalized.removePrefix(alias + " ")
+            // Explicit, complete shorthand for the optional filming preset, not a fuzzy activation.
+            if (command in setOf("режим тикток видео", "режим тик ток видео", "режими тикток видео", "tiktok video mode", "режим видео", "режими видео", "video mode"))
+                return ModeActivationCommand("тикток видео", command)
             for (form in forms) {
                 if (!command.startsWith(form.prefix) || !command.endsWith(form.suffix)) continue
                 val end = command.length - form.suffix.length

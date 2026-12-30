@@ -15,9 +15,9 @@ internal class ModeRepository(private val load: () -> ModeBook, private val pers
     fun update(change: (ModeBook) -> ModeBook): ModeBook {
         val before = read() // Never replace a failed read with a fresh, empty list.
         val next = change(before)
-        if (next.entries != before.entries) {
+        if (next.clearRuntime() != before.clearRuntime()) {
             persist(next.clearRuntime())
-            if (load().entries != next.entries) throw IOException("Could not verify saved definitions")
+            if (load().clearRuntime() != next.clearRuntime()) throw IOException("Could not verify saved definitions")
         }
         selected = next.selectedId
         return next
