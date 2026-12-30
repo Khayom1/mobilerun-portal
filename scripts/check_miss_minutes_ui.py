@@ -43,8 +43,15 @@ assert all(contains(front, key) for key in ("skydive_container_standard", "task_
 assert all(contains(tools, key) for key in ("toggle_overlay", "offset_slider", "enable_keyboard_button",
                                             "enable_file_access_button", "logs_link", "endpoints_content"))
 settings = layout("activity_settings")
-for key in ("settings_device_tools", "settings_dock_appearance", "row_assistant", "row_language"):
+for key in ("settings_device_tools", "row_assistant", "row_language"):
     widget(settings, key)
+assert not contains(settings, "settings_dock_appearance"), "notification controls replace the floating dock"
+overlay = R.parents[0] / "java/com/mobilerun/portal/skydive/SkydiveOverlay.kt"
+source = overlay.read_text()
+assert source.count("wm.addView(") == 1 and "wm.addView(layer, params)" in source
+assert "FLAG_NOT_TOUCHABLE" in source and "FLAG_NOT_FOCUSABLE" in source
+assert all(name not in source for name in ("ControlBar(", "DraggableDock", "dockParams", "setDockTouchable", "persistent: String"))
+assert "then(!closed)" in source
 for key in ("reverse", "permissions", "updates", "automation"):
     widget(settings, "section_" + key)
     assert widget(settings, "panel_" + key).get(A+"visibility") == "gone"

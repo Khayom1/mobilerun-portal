@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skydive_notification_required">Allow Miss Minutes notifications to use its controls. Then start again.</string>
+    <string name="skydive_notification_unavailable">Miss Minutes cannot start without its control notification.</string>
+    <string name="skydive_notification_end">Stop assistant</string>
+    <string name="skydive_notification_controls_wait">Controls become available after connecting</string>
+</resources>

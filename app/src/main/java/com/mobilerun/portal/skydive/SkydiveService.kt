@@ -3,9 +3,7 @@ package com.mobilerun.portal.skydive
 import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -32,13 +30,13 @@ import com.mobilerun.portal.skydive.recording.GamePlaybackCapture
 import com.mobilerun.portal.service.MobilerunAccessibilityService
 import com.mobilerun.portal.ui.MainActivity
 import org.json.JSONObject
+import java.util.UUID
 
 /** Runs one Skydive session: sign-in token, WebRTC link, the session engine and the on-screen overlay. */
 @RequiresApi(Build.VERSION_CODES.R)
 class SkydiveService : Service() {
     companion object {
         private const val TAG = "SkydiveService"
-        private const val CHANNEL = "skydive"
         private const val NOTIFICATION_ID = 7301
         private const val ACTION_START = "com.khayom.missminutes.skydive.START"
         private const val ACTION_STOP = "com.khayom.missminutes.skydive.STOP"
@@ -95,6 +93,12 @@ class SkydiveService : Service() {
 
         fun hasSession() = current != null || SkydiveState.running
 
+        internal fun acceptsNotificationKeyboard(token: String?): Boolean {
+            val service = current ?: return false
+            return NotificationControlState.accepts(token, service.notificationToken, service.started,
+                service.finished || service.cancelled || service.destroyed) && SkydiveState.phase is SkydiveState.Phase.Live
+        }
+
         internal fun start(context: Context, projection: Intent, mode: AssistantMode? = null) {
             context.startForegroundService(Intent(context, SkydiveService::class.java)
                 .setAction(ACTION_START)
@@ -123,6 +127,8 @@ class SkydiveService : Service() {
     private val worker = Handler(thread.looper)
     private val main = Handler(Looper.getMainLooper())
     private val pictures = Pictures()
+    private val notificationToken = UUID.randomUUID().toString()
+    private var notificationStatus: String? = null
     private var peer: SkydivePeer? = null
     @Volatile private var session: SkydiveSession? = null
     private var overlay: SkydiveOverlay? = null
@@ -149,14 +155,25 @@ class SkydiveService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP -> {
-                ModeStore.clearRuntime()
-                if (!started) stopSelf()
-                cancelled = true
-                if (started && session == null) abandonSetup()
-                worker.post { finish(null, false, userStop = true) }
+        val control = SkydiveNotification.action(intent)
+        if (control != null) {
+            if (!NotificationControlState.accepts(intent?.getStringExtra(SkydiveNotification.EXTRA_TOKEN),
+                    notificationToken, started, finished || cancelled || destroyed)) {
+                if (!started) stopSelf(startId)
+                return START_NOT_STICKY
             }
+            when (control) {
+                NotificationControl.MUTE -> setMicMuted(true)
+                NotificationControl.UNMUTE -> setMicMuted(false)
+                NotificationControl.RECORD_START -> worker.post { changeRecording(start = true) }
+                NotificationControl.RECORD_STOP -> worker.post { changeRecording(start = false) }
+                NotificationControl.END -> requestStop()
+                NotificationControl.KEYBOARD -> Unit // direct activity PendingIntent, never a notification trampoline
+            }
+            return START_NOT_STICKY
+        }
+        when (intent?.action) {
+            ACTION_STOP -> requestStop()
             ACTION_SAY -> {
                 val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
                 worker.post {
@@ -170,6 +187,14 @@ class SkydiveService : Service() {
             ACTION_START -> begin(intent)
         }
         return START_NOT_STICKY
+    }
+
+    private fun requestStop() {
+        ModeStore.clearRuntime()
+        if (!started) { stopSelf(); return }
+        cancelled = true
+        if (session == null) abandonSetup()
+        worker.post { finish(null, false, userStop = true) }
     }
 
     private fun begin(intent: Intent) {
@@ -186,6 +211,12 @@ class SkydiveService : Service() {
         current = this
         goForeground()
         SkydiveState.set(SkydiveState.Phase.Connecting)
+        // This is the only control surface now. If permission changed after the activity,
+        // do not open an inaccessible screen/mic session.
+        if (!SkydiveNotification.available(this)) {
+            worker.post { finish(portalText(R.string.skydive_notification_unavailable), false, userStop = false) }
+            return
+        }
         if (synchronized(localMicGate) { localMicReserved }) {
             worker.post { finish(portalText(R.string.stt_close_recording_first), false, userStop = false) }
             return
@@ -205,11 +236,9 @@ class SkydiveService : Service() {
             return
         }
         a11y = service
-        val view = SkydiveOverlay(service, onStop = { stop(this) }, onToggleMic = ::toggleMic, onType = ::openSay, onToggleRecording = ::toggleRecording)
+        val view = SkydiveOverlay(service)
         overlay = view
         view.show()
-        view.setStatus(portalText(R.string.skydive_connecting))
-        view.setMic(true, muted)
         worker.post { connect(service, view, projection, mode?.prompt()) }
     }
 
@@ -286,9 +315,9 @@ class SkydiveService : Service() {
             peer?.startCapture(w, h)
             applyMic()
             SkydiveState.set(SkydiveState.Phase.Live(muted))
-            renderRecording()
             update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
             worker.post(watch)
+            worker.postDelayed(notificationWatch, 5_000L)
             worker.postDelayed({ finish(portalText(R.string.skydive_error_time_limit), false, userStop = false) }, MAX_SESSION_MS)
         }
 
@@ -357,7 +386,20 @@ class SkydiveService : Service() {
         }
     }
 
-    /** Keeps fresh pictures coming, follows the keyboard, rotation and app switches. */
+    /** If system notification access is revoked mid-session, stop instead of running without controls.
+     * Slow independent check; deliberately not in the 150 ms video/watch path. */
+    private val notificationWatch = object : Runnable {
+        override fun run() {
+            if (finished || cancelled) return
+            if (!SkydiveNotification.available(this@SkydiveService)) {
+                finish(portalText(R.string.skydive_notification_unavailable), false, userStop = false)
+                return
+            }
+            worker.postDelayed(this, 5_000L)
+        }
+    }
+
+    /** Keeps fresh pictures coming, follows rotation and app switches. */
     private val watch = object : Runnable {
         override fun run() {
             if (finished) return
@@ -382,9 +424,6 @@ class SkydiveService : Service() {
                 s.windowChanged()
             }
             val windows = runCatching { service.windows }.getOrDefault(emptyList())
-            val ime = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-            val keyboardTop = ime?.let { android.graphics.Rect().also(it::getBoundsInScreen).top }
-            main.post { overlay?.keyboardTop(keyboardTop) }
             val pkg = windows.firstOrNull { it.isActive && it.type == AccessibilityWindowInfo.TYPE_APPLICATION }?.root?.packageName?.toString()
             if (pkg != null && pkg != packageName) {
                 if (foregroundPkg != null && pkg != foregroundPkg) s.windowChanged()
@@ -394,27 +433,13 @@ class SkydiveService : Service() {
         }
     }
 
-    /** Independent recorder state. Starting/stopping a recording never tears down WebRTC. */
-    private fun toggleRecording() = worker.post {
-        when (recordingPhase) {
-            RecordingPhase.Idle -> changeRecording(start = true)
-            RecordingPhase.Active -> changeRecording(start = false)
-            RecordingPhase.Starting, RecordingPhase.Stopping -> Unit
-        }
-    }.let { Unit }
-
     private fun recordToast(resource: Int) {
         main.post { Toast.makeText(this, portalText(resource), Toast.LENGTH_SHORT).show() }
     }
 
     private fun renderRecording() {
-        val available = !finished && !cancelled && session?.active == true && peer != null
-        val phase = recordingPhase
-        main.post {
-            overlay?.setRecording(available,
-                phase == RecordingPhase.Active || phase == RecordingPhase.Stopping,
-                phase == RecordingPhase.Starting || phase == RecordingPhase.Stopping)
-        }
+        // Recording changes update only the notification, never the screen capture surface.
+        refreshNotification()
     }
 
     private fun onRecordingEvent(generation: Long, event: SessionRecorder.ResultEvent) {
@@ -492,20 +517,20 @@ class SkydiveService : Service() {
         renderRecording()
     }
 
-    private fun toggleMic() {
+    private fun setMicMuted(value: Boolean) {
         worker.post {
             synchronized(localMicGate) {
-                if (localMicReserved && muted) {
+                if (finished || cancelled || session?.active != true || muted == value) return@post
+                if (localMicReserved && !value) {
                     main.post { Toast.makeText(this, portalText(R.string.stt_close_recording_first), Toast.LENGTH_SHORT).show() }
                     return@post
                 }
-                muted = !muted
+                muted = value
                 applyMic()
                 if (SkydiveState.phase is SkydiveState.Phase.Live) {
                     SkydiveState.set(SkydiveState.Phase.Live(muted))
                     update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
                 }
-                main.post { overlay?.setMic(true, muted) }
             }
         }
     }
@@ -527,13 +552,15 @@ class SkydiveService : Service() {
         Log.d(TAG, "Mic ${if (on) "on" else "off"}${if (speaking) " (speaking)" else ""}")
     }
 
-    private fun openSay() {
-        startActivity(Intent(this, SkydiveSayActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+    private fun update(status: String) {
+        notificationStatus = status
+        refreshNotification()
     }
 
-    private fun update(status: String) {
-        main.post { overlay?.setStatus(status) }
-        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(status))
+    private fun refreshNotification() {
+        if (finished || cancelled || !started) return
+        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID,
+            notification(notificationStatus ?: portalText(R.string.skydive_connecting)))
     }
 
     /** Ends the session once; safe from any path. Runs on the worker thread. */
@@ -581,19 +608,14 @@ class SkydiveService : Service() {
     }
 
     private fun notification(text: String): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        if (manager?.getNotificationChannel(CHANNEL) == null) {
-            manager?.createNotificationChannel(NotificationChannel(CHANNEL, portalText(R.string.skydive_channel), NotificationManager.IMPORTANCE_LOW))
+        val live = !finished && !cancelled && session?.active == true && SkydiveState.phase is SkydiveState.Phase.Live
+        val recording = when (recordingPhase) {
+            RecordingPhase.Idle -> NotificationRecording.IDLE
+            RecordingPhase.Starting -> NotificationRecording.STARTING
+            RecordingPhase.Active -> NotificationRecording.ACTIVE
+            RecordingPhase.Stopping -> NotificationRecording.STOPPING
         }
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 1, Intent(this, SkydiveService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_skydive)
-            .setContentTitle(portalText(R.string.skydive_notification_title))
-            .setContentText(text)
-            .setContentIntent(open)
-            .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, portalText(R.string.skydive_stop), stop).build())
-            .build()
+        return SkydiveNotification.build(this, notificationToken,
+            NotificationControlState(live, muted, recording), text)
     }
 }

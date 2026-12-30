@@ -11,6 +11,7 @@ import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.view.inputmethod.EditorInfo
@@ -65,17 +66,50 @@ class SkydiveStartActivity : Activity() {
             return finish()
         }
         if (SkydiveService.hasSession()) return finish()
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATIONS)
+        } else checkNotificationAndMic()
+    }
+
+    private fun checkNotificationAndMic() {
+        if (!SkydiveNotification.available(this)) {
+            Toast.makeText(this, R.string.skydive_notification_required, Toast.LENGTH_LONG).show()
+            // Existing app/channel setting, not an attempt to override the user's choice.
+            runCatching { startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) }
+            finish()
+            return
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) askToShare()
         else requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MIC)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
-        if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) return askToShare()
-        Toast.makeText(this, R.string.skydive_error_microphone, Toast.LENGTH_LONG).show()
-        finish()
+        super.onRequestPermissionsResult(requestCode, permissions, results)
+        when (requestCode) {
+            NOTIFICATIONS -> {
+                if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) checkNotificationAndMic()
+                else {
+                    Toast.makeText(this, R.string.skydive_notification_required, Toast.LENGTH_LONG).show()
+                    finish()
+                }
+            }
+            MIC -> {
+                if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) askToShare()
+                else {
+                    Toast.makeText(this, R.string.skydive_error_microphone, Toast.LENGTH_LONG).show()
+                    finish()
+                }
+            }
+        }
     }
 
     private fun askToShare() {
+        if (!SkydiveNotification.available(this)) {
+            Toast.makeText(this, R.string.skydive_notification_required, Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
         val manager = getSystemService(MediaProjectionManager::class.java)
         val ask = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
@@ -88,7 +122,7 @@ class SkydiveStartActivity : Activity() {
     @Deprecated("Activity result API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == SHARE && resultCode == RESULT_OK && data != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-            && !SkydiveService.hasSession()) {
+            && !SkydiveService.hasSession() && SkydiveNotification.available(this)) {
             val book = runCatching { ModeStore.read(this) }.getOrNull()
             if (book != null && modeMatches(book.active)) {
                 handedOff = true
@@ -119,6 +153,7 @@ class SkydiveStartActivity : Activity() {
     companion object {
         private const val MIC = 1
         private const val SHARE = 2
+        private const val NOTIFICATIONS = 3
         private const val MODE_CONFIRMED = "mode_confirmed"
         private const val MODE_ID = "mode_id"
         private const val MODE_REVISION = "mode_revision"
@@ -138,6 +173,8 @@ class SkydiveSayActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val token = intent.getStringExtra(SkydiveNotification.EXTRA_TOKEN)
+        if (token != null && !SkydiveService.acceptsNotificationKeyboard(token)) return finish()
         binding = ActivitySkydiveSayBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setFinishOnTouchOutside(true)
@@ -191,6 +228,8 @@ class SkydiveSayActivity : Activity() {
     }
 
     private fun send(text: String = binding.skydiveSayText.text.toString().trim()) {
+        val token = intent.getStringExtra(SkydiveNotification.EXTRA_TOKEN)
+        if (token != null && !SkydiveService.acceptsNotificationKeyboard(token)) { finish(); return }
         if (text.isEmpty()) return
         when (val route = ModeCommandRoute.resolve(text) { ModeStore.read(this) }) {
             ModeCommandRoute.Ordinary -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SkydiveService.say(this, text)

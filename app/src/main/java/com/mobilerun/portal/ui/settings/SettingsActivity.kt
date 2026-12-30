@@ -178,9 +178,6 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
         PanelNavigation.disclosure(binding.sectionPermissions, binding.panelPermissions, savedInstanceState)
         PanelNavigation.disclosure(binding.sectionAutomation, binding.panelAutomation, savedInstanceState)
         PanelNavigation.disclosure(binding.sectionUpdates, binding.panelUpdates, savedInstanceState)
-        binding.settingsDockAppearance.setOnClickListener {
-            com.mobilerun.portal.skydive.DockAppearanceDialog.show(this)
-        }
         binding.settingsDeviceTools.setOnClickListener {
             startActivity(Intent(this, com.mobilerun.portal.ui.MainActivity::class.java).setAction(ACTION_DEVICE_TOOLS))
             finish()

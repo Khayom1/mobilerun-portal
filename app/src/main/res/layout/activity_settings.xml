@@ -142,18 +142,6 @@
                     app:iconGravity="end"
                     app:icon="@drawable/chevron_right"
                     app:iconTint="@color/mobilerun_primary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/settings_dock_appearance"
-                    style="@style/MmActionText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dock_appearance_title"
-                    android:gravity="start|center_vertical"
-                    android:paddingHorizontal="18dp"
-                    app:iconGravity="end"
-                    app:icon="@drawable/chevron_right"
-                    app:iconTint="@color/mobilerun_primary" />
             </LinearLayout>
 
             <TextView

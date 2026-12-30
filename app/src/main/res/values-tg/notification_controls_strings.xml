@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skydive_notification_required">Барои идоракунӣ ба огоҳиҳои Miss Minutes иҷозат диҳед. Сипас дубора фаъол кунед.</string>
+    <string name="skydive_notification_unavailable">Miss Minutes бе огоҳии идоракунӣ оғоз намешавад.</string>
+    <string name="skydive_notification_end">Қатъи ёвар</string>
+    <string name="skydive_notification_controls_wait">Идоракунӣ пас аз пайвастшавӣ дастрас мешавад</string>
+</resources>
