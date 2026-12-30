@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppLanguage.applyDefault()
+        AppLanguage.migrateLegacyChoice()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

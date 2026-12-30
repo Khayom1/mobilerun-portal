@@ -1,5 +1,7 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.ui.AppLanguage
+import android.content.Context
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
@@ -21,6 +23,8 @@ import com.mobilerun.portal.ui.MainActivity
 
 /** Asks for the microphone and screen sharing, then starts a session. Also the assistant entry point. */
 class SkydiveStartActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.localized(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
@@ -72,6 +76,8 @@ class SkydiveStartActivity : Activity() {
 
 /** A small box for typing to ChatGPT during a session. */
 class SkydiveSayActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.localized(newBase))
+
     private lateinit var binding: ActivitySkydiveSayBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {

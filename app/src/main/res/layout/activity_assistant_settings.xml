@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp"
+        android:paddingBottom="24dp" android:orientation="vertical">
+        <ImageButton android:id="@+id/assistant_back" android:layout_width="48dp"
+            android:layout_height="48dp" android:contentDescription="@string/assistant_back"
+            android:src="@drawable/chevron_left" android:background="?attr/selectableItemBackgroundBorderless"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/settings_assistant_entry_title" android:textSize="26sp"
+            android:textStyle="bold" android:accessibilityHeading="true"/>
+        <TextView android:id="@+id/assistant_role_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="16sp"
+            android:accessibilityLiveRegion="polite"/>
+        <Button android:id="@+id/assistant_role_button" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp"/>
+        <Button android:id="@+id/assistant_system_settings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            style="?attr/borderlessButtonStyle" android:text="@string/assistant_system_settings"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="@string/assistant_wake_title"
+            android:textSize="20sp" android:textStyle="bold" android:accessibilityHeading="true"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="@string/assistant_wake_hint" android:textSize="16sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="@string/assistant_phrase_language" android:textStyle="bold"/>
+        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <RadioButton android:id="@+id/assistant_wake_auto" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/assistant_auto"/>
+            <RadioButton android:id="@+id/assistant_wake_en" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/assistant_english"/>
+            <RadioButton android:id="@+id/assistant_wake_ru" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/assistant_russian"/>
+        </RadioGroup>
+        <TextView android:id="@+id/assistant_wake_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="16sp"
+            android:accessibilityLiveRegion="polite"/>
+        <Button android:id="@+id/assistant_wake_button" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="48dp"
+            android:text="@string/assistant_listen"/>
+        <Button android:id="@+id/assistant_manual" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/assistant_manual"/>
+    </LinearLayout>
+</ScrollView>

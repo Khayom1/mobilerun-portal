@@ -1,5 +1,6 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.NotificationChannel
@@ -65,7 +66,7 @@ class SkydiveService : Service() {
 
         /** Portal's accessibility service went away: nothing can be controlled any more. */
         fun accessibilityLost() {
-            current?.let { s -> s.worker.post { s.finish(s.getString(R.string.skydive_error_accessibility), false, userStop = false) } }
+            current?.let { s -> s.worker.post { s.finish(s.portalText(R.string.skydive_error_accessibility), false, userStop = false) } }
         }
     }
 
@@ -104,7 +105,7 @@ class SkydiveService : Service() {
             ACTION_SAY -> {
                 val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
                 worker.post {
-                    if (session?.say(text) != true) main.post { Toast.makeText(this, R.string.skydive_say_busy, Toast.LENGTH_SHORT).show() }
+                    if (session?.say(text) != true) main.post { Toast.makeText(this, portalText(R.string.skydive_say_busy), Toast.LENGTH_SHORT).show() }
                 }
             }
             ACTION_START -> begin(intent)
@@ -128,19 +129,19 @@ class SkydiveService : Service() {
         val projection = intent.getParcelableExtra<Intent>(EXTRA_PROJECTION)
         val service = MobilerunAccessibilityService.getInstance()
         if (projection == null || service == null) {
-            worker.post { finish(getString(R.string.skydive_error_accessibility), false, userStop = false) }
+            worker.post { finish(portalText(R.string.skydive_error_accessibility), false, userStop = false) }
             return
         }
         a11y = service
         val view = SkydiveOverlay(service, onStop = { stop(this) }, onToggleMic = ::toggleMic, onType = ::openSay)
         overlay = view
         view.show()
-        view.setStatus(getString(R.string.skydive_connecting))
+        view.setStatus(portalText(R.string.skydive_connecting))
         view.setMic(true, muted)
         worker.post { connect(service, view, projection) }
     }
 
-    private fun goForeground() = startForeground(NOTIFICATION_ID, notification(getString(R.string.skydive_connecting)),
+    private fun goForeground() = startForeground(NOTIFICATION_ID, notification(portalText(R.string.skydive_connecting)),
         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
 
     /** Stop while connecting: the worker may be waiting on the network, so let go of the screen right away. */
@@ -182,7 +183,7 @@ class SkydiveService : Service() {
                 e is ChatGptAccount.SignInError -> finish(e.message, false, userStop = false)
                 else -> {
                     Log.w(TAG, "Couldn't start", e)
-                    finish(e.message ?: getString(R.string.skydive_error_generic), false, userStop = false)
+                    finish(e.message ?: portalText(R.string.skydive_error_generic), false, userStop = false)
                 }
             }
         }
@@ -191,7 +192,7 @@ class SkydiveService : Service() {
     private val sessionLink = object : Link {
         override fun send(message: JSONObject): Boolean {
             val ok = peer?.send(message.toString()) == true
-            if (!ok && !finished) worker.post { finish(getString(R.string.skydive_error_connection), false, userStop = false) }
+            if (!ok && !finished) worker.post { finish(portalText(R.string.skydive_error_connection), false, userStop = false) }
             return ok
         }
 
@@ -207,9 +208,9 @@ class SkydiveService : Service() {
             peer?.startCapture(w, h)
             applyMic()
             SkydiveState.set(SkydiveState.Phase.Live(muted))
-            update(getString(if (muted) R.string.skydive_muted else R.string.skydive_listening))
+            update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
             worker.post(watch)
-            worker.postDelayed({ finish(getString(R.string.skydive_error_time_limit), false, userStop = false) }, MAX_SESSION_MS)
+            worker.postDelayed({ finish(portalText(R.string.skydive_error_time_limit), false, userStop = false) }, MAX_SESSION_MS)
         }
 
         override fun ended(message: String?, accessDenied: Boolean) {
@@ -251,7 +252,7 @@ class SkydiveService : Service() {
         override fun onLinkLost(reason: String) {
             worker.post {
                 Log.w(TAG, reason)
-                finish(getString(R.string.skydive_error_connection), false, userStop = false)
+                finish(portalText(R.string.skydive_error_connection), false, userStop = false)
             }
         }
 
@@ -260,7 +261,7 @@ class SkydiveService : Service() {
                 wobble?.let(worker::removeCallbacks)
                 wobble = null
                 if (down) {
-                    val r = Runnable { finish(getString(R.string.skydive_error_connection), false, userStop = false) }
+                    val r = Runnable { finish(portalText(R.string.skydive_error_connection), false, userStop = false) }
                     wobble = r
                     worker.postDelayed(r, 8_000)
                 }
@@ -268,7 +269,7 @@ class SkydiveService : Service() {
         }
 
         override fun onCaptureStopped() {
-            worker.post { finish(getString(R.string.skydive_error_share_stopped), false, userStop = false) }
+            worker.post { finish(portalText(R.string.skydive_error_share_stopped), false, userStop = false) }
         }
     }
 
@@ -315,7 +316,7 @@ class SkydiveService : Service() {
             applyMic()
             if (SkydiveState.phase is SkydiveState.Phase.Live) {
                 SkydiveState.set(SkydiveState.Phase.Live(muted))
-                update(getString(if (muted) R.string.skydive_muted else R.string.skydive_listening))
+                update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
             }
             main.post { overlay?.setMic(true, muted) }
         }
@@ -385,17 +386,17 @@ class SkydiveService : Service() {
     private fun notification(text: String): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager?.getNotificationChannel(CHANNEL) == null) {
-            manager?.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.skydive_channel), NotificationManager.IMPORTANCE_LOW))
+            manager?.createNotificationChannel(NotificationChannel(CHANNEL, portalText(R.string.skydive_channel), NotificationManager.IMPORTANCE_LOW))
         }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, SkydiveService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_skydive)
-            .setContentTitle(getString(R.string.skydive_notification_title))
+            .setContentTitle(portalText(R.string.skydive_notification_title))
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.skydive_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, portalText(R.string.skydive_stop), stop).build())
             .build()
     }
 }

@@ -46,4 +46,6 @@
          so the tint reads against the darker surface. -->
     <color name="alert_warning_tint">#33E2A140</color>          <!-- ~20% alpha amber over dark bg -->
     <color name="alert_error_tint">#33E05050</color>            <!-- ~20% alpha red over dark bg -->
+    <!-- Keyboard status also applies this tint at runtime with the dark-mode text color. -->
+    <color name="alert_warning_button">#614219</color>
 </resources>

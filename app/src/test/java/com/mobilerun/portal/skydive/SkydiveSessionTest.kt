@@ -83,6 +83,9 @@ class SkydiveSessionTest {
         override fun clearInk() {
             actions += "clear"
         }
+        override fun safetyCheckBanner() {
+            actions += "safety banner"
+        }
         override fun banner(text: String) {
             actions += "banner $text"
         }
@@ -600,7 +603,7 @@ class SkydiveSessionTest {
         rig.start()
         rig.receive("""{"type":"computer.safety.started","check_id":"s1"}""")
         rig.receive("""{"type":"computer.label.updated","label":{"text":"Hidden while checking"}}""")
-        assertTrue("banner ${SkydiveSession.SAFETY_BANNER}" in rig.actions)
+        assertTrue("safety banner" in rig.actions)
         assertTrue(rig.replies.isEmpty())
     }
 

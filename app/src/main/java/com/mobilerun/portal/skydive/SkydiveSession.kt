@@ -29,6 +29,7 @@ internal interface Device {
     fun erase(points: FloatArray, width: Float)
     fun clearInk()
     fun banner(text: String)
+    fun safetyCheckBanner()
 
     /** The session moved on: input queued for the old turn must not reach the screen. */
     fun interrupted()
@@ -134,7 +135,7 @@ internal class SkydiveSession(
             "computer.safety.started" -> {
                 safetyCheck = m.optString("check_id")
                 interrupt("safety check")
-                device.banner(SAFETY_BANNER)
+                device.safetyCheckBanner()
             }
             "computer.safety.finished" -> {
                 safetyCheck = null
@@ -906,7 +907,6 @@ internal class SkydiveSession(
         const val NOTE_REPEAT_NS = 3_000_000_000L
         const val FRAME_AFTER_INPUT_MS = 70L
         const val RESULT_AFTER_INPUT_MS = 130L
-        const val SAFETY_BANNER = "ChatGPT is double-checking this step…"
         private const val WHITE = 0xFFFFFFFF.toInt()
         private const val BLUE = 0xFF3D7BFF.toInt()
         private val TERMINAL = setOf("computer.stop", "computer.hangup")

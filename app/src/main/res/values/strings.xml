@@ -544,9 +544,7 @@
     <string name="settings_language">Language</string>
     <string name="settings_app_language">App language</string>
     <string name="language_name_english">English</string>
-    <string name="language_name_korean">Korean</string>
     <string name="language_english" translatable="false">English</string>
-    <string name="language_korean" translatable="false">한국어</string>
     <string name="settings_automation">Automation</string>
     <string name="trigger_editor_battery_threshold">Battery threshold</string>
     <string name="trigger_rules_clear_all">Clear all</string>
@@ -717,4 +715,27 @@
     <string name="skydive_error_connection">Lost the connection to ChatGPT</string>
     <string name="skydive_error_share_stopped">Screen sharing stopped</string>
     <string name="skydive_error_time_limit">Skydive stopped after 30 minutes</string>
+    <string name="language_tajik" translatable="false">Тоҷикӣ</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="portal_locale_tag">en</string>
+    <string name="language_name_tajik">Tajik</string>
+    <string name="language_name_russian">Russian</string>
+    <string name="notification_portal_active">Portal is active</string>
+    <string name="notification_portal_no_a11y">Running without the accessibility service</string>
+    <string name="notification_portal_channel">Portal service</string>
+    <string name="notification_local_connection_channel">Local connection</string>
+    <string name="notification_reverse_connection_channel">Reverse connection</string>
+    <string name="notification_tasks_channel">Portal tasks</string>
+    <string name="notification_install_channel">Install results</string>
+    <string name="notification_install_title">App installation</string>
+    <string name="notification_install_ok">App installed successfully%1$s</string>
+    <string name="notification_install_failed">Installation failed%1$s: %2$s</string>
+    <string name="notification_stream_request_channel">Screen sharing requests</string>
+    <string name="notification_stream_request_title">Start screen sharing</string>
+    <string name="notification_stream_request_text">Tap to allow cloud screen sharing</string>
+    <string name="notification_stream_channel">Screen sharing</string>
+    <string name="notification_stream_active">Screen sharing is active</string>
+    <string name="notification_stream_text">Mobilerun Portal is sharing your screen</string>
+    <string name="notification_stream_stop">Stop sharing</string>
+    <string name="skydive_safety_check">ChatGPT is double-checking this step…</string>
 </resources>

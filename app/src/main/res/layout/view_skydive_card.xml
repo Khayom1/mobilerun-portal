@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardBackgroundColor="@color/task_prompt_card_surface"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/task_prompt_stroke"
     app:strokeWidth="1dp">
@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,8 +42,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/skydive_card_title"
                     android:textColor="@color/task_prompt_text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:accessibilityHeading="true" />
 
                 <TextView
                     android:id="@+id/skydive_status"
@@ -57,11 +58,11 @@
 
             <ImageButton
                 android:id="@+id/skydive_options"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/portal_icon_button"
                 android:contentDescription="@string/skydive_options"
-                android:padding="11dp"
+                android:padding="12dp"
                 android:src="@drawable/settings"
                 app:tint="@color/task_prompt_text_secondary" />
 
@@ -80,14 +81,16 @@
             android:id="@+id/skydive_action"
             style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:textAllCaps="false"
             android:textColor="@color/mobilerun_primary_foreground"
             android:textSize="15sp"
             app:backgroundTint="@color/task_prompt_accent"
-            app:cornerRadius="12dp"
-            app:iconGravity="textStart" />
+            app:cornerRadius="14dp"
+            app:iconGravity="textStart"
+            android:minHeight="52dp"
+            android:singleLine="false" />
 
         <TextView
             android:id="@+id/skydive_note"
@@ -96,7 +99,7 @@
             android:layout_marginTop="10dp"
             android:text="@string/skydive_note"
             android:textColor="@color/task_prompt_text_secondary"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

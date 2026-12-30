@@ -1,5 +1,6 @@
 package com.mobilerun.portal.service
 
+import com.mobilerun.portal.ui.portalText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -832,14 +833,14 @@ class ReverseConnectionService : Service() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Reverse Connection",
+            portalText(R.string.notification_reverse_connection_channel),
             NotificationManager.IMPORTANCE_LOW
         )
         manager.createNotificationChannel(channel)
         manager.createNotificationChannel(
             NotificationChannel(
                 ALERT_CHANNEL_ID,
-                getString(R.string.reverse_connection_alert_channel),
+                portalText(R.string.reverse_connection_alert_channel),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
@@ -855,8 +856,8 @@ class ReverseConnectionService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
-            .setContentTitle(getString(R.string.reverse_connection_gave_up_title))
-            .setContentText(getString(R.string.reverse_connection_gave_up_text))
+            .setContentTitle(portalText(R.string.reverse_connection_gave_up_title))
+            .setContentText(portalText(R.string.reverse_connection_gave_up_text))
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -891,12 +892,12 @@ class ReverseConnectionService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.reverse_connection_service_title))
-            .setContentText(getString(R.string.reverse_connection_service_text))
+            .setContentTitle(portalText(R.string.reverse_connection_service_title))
+            .setContentText(portalText(R.string.reverse_connection_service_text))
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                getString(R.string.reverse_connection_disconnect_action),
+                portalText(R.string.reverse_connection_disconnect_action),
                 disconnectPendingIntent
             )
             .setContentIntent(pendingIntent)
@@ -919,7 +920,7 @@ class ReverseConnectionService : Service() {
             handler.post {
                 Toast.makeText(
                     this@ReverseConnectionService,
-                    getString(R.string.reverse_connection_connected),
+                    portalText(R.string.reverse_connection_connected),
                     Toast.LENGTH_SHORT,
                 ).show()
             }

@@ -1,5 +1,6 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.ui.portalText
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -102,7 +103,7 @@ class SkydiveCard(private val activity: Activity) {
                 SkydiveState.setSigningIn(false)
                 val error = outcome.exceptionOrNull()
                 val text = when {
-                    error == null -> app.getString(R.string.skydive_signed_in_toast)
+                    error == null -> app.portalText(R.string.skydive_signed_in_toast)
                     error is ChatGptAccount.SignInError -> error.message
                     else -> null
                 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_assistant_entry_title">Мисс Минутка</string>
+    <string name="settings_assistant_entry_description">Интихоби ёвари асосӣ ва даъват бо овоз</string>
+    <string name="assistant_name">Мисс Минутка</string>
+    <string name="assistant_back">Бозгашт</string>
+    <string name="assistant_role_held">Мисс Минутка ёвари асосии телефонат аст. Онро бо тугма ё ишораи системавии ёвар кушода метавонӣ.</string>
+    <string name="assistant_role_hint">Ёвари асосиро худат интихоб мекунӣ. Дар Samsung: Танзимот → Барномаҳо → Барномаҳои пешфарз → Ёвари рақамӣ. Аз рӯйхат Мисс Минутка ё Mobilerun Portal-ро интихоб кун.</string>
+    <string name="assistant_role_choose">Интихоби ёвари асосӣ</string>
+    <string name="assistant_role_manage">Иваз кардани ёвари асосӣ</string>
+    <string name="assistant_system_settings">Кушодани танзимоти Android</string>
+    <string name="assistant_wake_title">Бо ном даъват кун</string>
+    <string name="assistant_wake_hint">«Гӯш кун»-ро пахш намо ва бигӯ: «Miss Minutes», «мисс минутка» ё «мисс минут». Ҳолати худкор дар Android 14+ ҳар ду бастаи офлайнро месанҷад. Агар телефон ивазшавии худкори забонро дастгирӣ накунад, англисӣ ё русиро алоҳида интихоб кун. Барнома танҳо дар ҳамин экран то 45 сония гӯш мекунад; ҳангоми баромадан ё қулф кардани телефон гӯшкунӣ қатъ мешавад.</string>
+    <string name="assistant_phrase_language">Забони ибора</string>
+    <string name="assistant_english">English</string>
+    <string name="assistant_russian">Русский</string>
+    <string name="assistant_listen">Гӯш кун</string>
+    <string name="assistant_stop">Гӯшкуниро қатъ кун</string>
+    <string name="assistant_manual">Бе даъвати овозӣ кушо</string>
+    <string name="assistant_idle">Гӯш кардани номи ёвар хомӯш аст.</string>
+    <string name="assistant_no_engine">Шинохти овоз дар худи телефон дастрас нест. Тугмаи поён ё ишораи системавиро истифода бар. Барнома барои шинохт ба интернет намепайвандад.</string>
+    <string name="assistant_no_language">Барои ин забон шинохти офлайн дастрас нест. Забони дигарро интихоб кун ё бастаи овозии онро дар танзимоти Android насб кун.</string>
+    <string name="assistant_tap_listen">Иҷозати микрофон дода шуд. Вақте омодаӣ, «Гӯш кун»-ро пахш намо.</string>
+    <string name="assistant_mic_denied">Дастрасӣ ба микрофон нест. Онро дар танзимоти иҷозатҳои барнома фаъол кун ё ёварро бо тугма кушо.</string>
+    <string name="assistant_waiting">Омодасозии шинохти овоз дар телефон…</string>
+    <string name="assistant_listening">Дар худи телефон гӯш мекунам. Ҳоло номро бигӯ.</string>
+    <string name="assistant_expired">Вақти гӯшкунӣ гузашт. Микрофон хомӯш аст.</string>
+    <string name="assistant_recognizer_error">Гӯшкунӣ қатъ шуд. Дастрасӣ ба микрофон ва танзимоти шинохти офлайнро санҷ, ё ёварро бо тугма кушо.</string>
+    <string name="assistant_continue">Идома дар Skydive</string>
+    <string name="assistant_launch_disclosure">Ҷаласаи Skydive-ро кушоем? Бар хилофи шинохти номи ёвар, Skydive тасвири экран ва садои микрофонро тавассути интернет ба ChatGPT мефиристад. Барои дидани дархости иҷозати Android идома деҳ, ё бекор кун, то ҷаласа оғоз нашавад.</string>
+    <string name="assistant_cancel">Бекор кардан</string>
+    <string name="assistant_auto">Худкор (агар дастрас бошад)</string>
+    <string name="assistant_auto_checking">Санҷиши ду бастаи овозии офлайн…</string>
+    <string name="assistant_auto_unavailable">Ивазшавии худкори забон тасдиқ нашуд. Гӯшкунӣ қатъ шуд. Англисӣ ё русиро интихоб карда, «Гӯш кун»-ро пахш намо. Ҳолати худкор ҳар ду бастаи офлайн ва шинохтгари мувофиқро талаб мекунад.</string>
+</resources>

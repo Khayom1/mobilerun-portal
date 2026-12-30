@@ -1,5 +1,7 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.R
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.app.KeyguardManager
@@ -220,6 +222,8 @@ internal class DeviceHands(
     override fun clearInk() {
         main.post { overlay.annotations.clear() }
     }
+
+    override fun safetyCheckBanner() = banner(service.portalText(R.string.skydive_safety_check))
 
     override fun banner(text: String) {
         main.post { overlay.banner(text) }

@@ -1,5 +1,6 @@
 package com.mobilerun.portal.service
 
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
@@ -1235,7 +1236,7 @@ class MobilerunAccessibilityService : AccessibilityService(), ConfigManager.Conf
             mainHandler.post {
                 Toast.makeText(
                     this@MobilerunAccessibilityService,
-                    getString(R.string.websocket_server_started, port),
+                    portalText(R.string.websocket_server_started, port),
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -1268,7 +1269,7 @@ class MobilerunAccessibilityService : AccessibilityService(), ConfigManager.Conf
             mainHandler.post {
                 Toast.makeText(
                     this@MobilerunAccessibilityService,
-                    getString(R.string.media_projection_auto_accept_failed),
+                    portalText(R.string.media_projection_auto_accept_failed),
                     Toast.LENGTH_LONG,
                 ).show()
             }
@@ -1323,7 +1324,7 @@ class MobilerunAccessibilityService : AccessibilityService(), ConfigManager.Conf
         val manager = getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             LOCAL_WS_NOTIFICATION_CHANNEL_ID,
-            "Local Connection",
+            portalText(R.string.notification_local_connection_channel),
             NotificationManager.IMPORTANCE_LOW,
         )
         manager.createNotificationChannel(channel)
@@ -1347,13 +1348,13 @@ class MobilerunAccessibilityService : AccessibilityService(), ConfigManager.Conf
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, LOCAL_WS_NOTIFICATION_CHANNEL_ID)
-            .setContentTitle(getString(R.string.local_connection_service_title))
-            .setContentText(getString(R.string.local_connection_service_text))
+            .setContentTitle(portalText(R.string.local_connection_service_title))
+            .setContentText(portalText(R.string.local_connection_service_text))
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(pendingIntent)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                getString(R.string.disable_ws_server_action),
+                portalText(R.string.disable_ws_server_action),
                 disablePendingIntent,
             )
             .setPriority(NotificationCompat.PRIORITY_LOW)

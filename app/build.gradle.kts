@@ -33,7 +33,8 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
+        // Match the in-app picker; dependency translations must not advertise extra languages.
+        localeFilters += listOf("tg", "ru", "en")
     }
 
     signingConfigs {

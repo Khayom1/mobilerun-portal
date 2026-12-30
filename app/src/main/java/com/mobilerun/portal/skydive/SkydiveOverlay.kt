@@ -1,5 +1,6 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.animation.ValueAnimator
 import android.content.Context
@@ -422,15 +423,15 @@ internal class SkydiveOverlay(
             }
             elevation = dp(8).toFloat()
             for (g in listOf(mic, keys, stop)) addView(g, LayoutParams(dp(46), dp(46)).apply { setMargins(dp(3), 0, dp(3), 0) })
-            mic.contentDescription = context.getString(R.string.skydive_mute)
-            keys.contentDescription = context.getString(R.string.skydive_type)
-            stop.contentDescription = context.getString(R.string.skydive_stop)
+            mic.contentDescription = context.portalText(R.string.skydive_mute)
+            keys.contentDescription = context.portalText(R.string.skydive_type)
+            stop.contentDescription = context.portalText(R.string.skydive_stop)
         }
 
         fun setMic(available: Boolean, muted: Boolean) {
             mic.visibility = if (available) View.VISIBLE else View.GONE
             mic.shape = if (muted) Glyph.MIC_OFF else Glyph.MIC
-            mic.contentDescription = context.getString(if (muted) R.string.skydive_unmute else R.string.skydive_mute)
+            mic.contentDescription = context.portalText(if (muted) R.string.skydive_unmute else R.string.skydive_mute)
             mic.invalidate()
         }
     }
