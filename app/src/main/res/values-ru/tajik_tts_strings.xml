@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tajik_tts_title">Таджикский голос офлайн (эксперимент)</string>
+    <string name="tajik_tts_disclosure">Необязательная загрузка 109 МиБ по безлимитному Wi-Fi. Модель Meta MMS-TTS для таджикского языка (ONNX-конверсия Will Wade), лицензия CC BY-NC 4.0: только личное некоммерческое использование. Текст не отправляется провайдеру озвучки. Голос включается лишь после успешного теста скорости на этом телефоне и вашего подтверждения. Первый звук должен быть готов за 2,2 секунды, остальные фрагменты — за 1,2 секунды и быстрее воспроизведения. Модель может занимать много памяти. Загрузка начинается только после нажатия «Скачать и проверить».</string>
+    <string name="tajik_tts_test">Скачать и проверить</string>
+    <string name="tajik_tts_enabled">Таджикский голос включён после предыдущего теста скорости.</string>
+    <string name="tajik_tts_disabled">Таджикский голос выключен.</string>
+    <string name="tajik_tts_disable">Выключить голос</string>
+    <string name="tajik_tts_preparing">Подготовка проверенной голосовой модели. Не закрывайте этот экран.</string>
+    <string name="tajik_tts_measuring">Проверка скорости синтеза на этом телефоне…</string>
+    <string name="tajik_tts_result">Первый звук: %1$d мс с загрузкой модели. Первый синтез: %2$d мс. Второй синтез: %3$d мс.</string>
+    <string name="tajik_tts_pass">Тест скорости пройден</string>
+    <string name="tajik_tts_pass_note">Включайте, только если таджикский образец звучал разборчиво. Если реальные ответы станут медленными, голос отключится.</string>
+    <string name="tajik_tts_slow">Слишком медленно для разговора</string>
+    <string name="tajik_tts_slow_note">Модель остаётся выключенной. Остальные голоса без изменений.</string>
+    <string name="tajik_tts_enable">Включить</string>
+    <string name="tajik_tts_close">Закрыть</string>
+    <string name="tajik_tts_failed">Загрузка или проверка не удалась. Проверьте безлимитный Wi-Fi и свободное место. Голос остаётся выключенным.</string>
+    <string name="tajik_tts_unavailable">Требуется совместимый 64-битный телефон ARM; другая проверка голоса не должна выполняться.</string>
+</resources>

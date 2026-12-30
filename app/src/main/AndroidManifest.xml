@@ -161,6 +161,8 @@
         <activity
             android:name=".modes.AssistantModesActivity"
             android:exported="false" android:label="@string/mode_title" />
+        <activity android:name=".speech.stt.TajikDictationActivity"
+            android:exported="false" android:label="@string/stt_title" />
         <activity
             android:name=".assistant.AssistantSettingsActivity"
             android:exported="false"

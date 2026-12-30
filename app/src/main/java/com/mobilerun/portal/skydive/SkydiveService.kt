@@ -52,6 +52,44 @@ class SkydiveService : Service() {
         )
 
         @Volatile private var current: SkydiveService? = null
+        private val localMicGate = Any()
+        private var localMicReserved = false
+
+        /** An explicit local recording can borrow the mic only after normal live voice is muted. */
+        private fun canReserveLocalMicLocked(): Boolean {
+            val service = current
+            val phase = SkydiveState.phase
+            if (localMicReserved) return false
+            return if (service == null) !SkydiveState.running
+            else phase is SkydiveState.Phase.Live && phase.muted && service.muted &&
+                !service.finished && !service.cancelled && !service.destroyed && !service.speaking
+        }
+
+        internal fun canRecordLocalSpeech() = synchronized(localMicGate) { canReserveLocalMicLocked() }
+
+        internal fun reserveLocalSpeechMic(): Boolean = synchronized(localMicGate) {
+            if (!canReserveLocalMicLocked()) false else { localMicReserved = true; true }
+        }
+
+        internal fun releaseLocalSpeechMic() = synchronized(localMicGate) { localMicReserved = false }
+
+        /** If a pending live assistant reply starts speaking, abort the optional local recording. */
+        internal fun localSpeechMicStillSafe() = synchronized(localMicGate) {
+            if (!localMicReserved) false else {
+                val service = current
+                val phase = SkydiveState.phase
+                if (service == null) !SkydiveState.running
+                else phase is SkydiveState.Phase.Live && phase.muted && service.muted &&
+                    !service.finished && !service.cancelled && !service.destroyed && !service.speaking
+            }
+        }
+
+        /** In-process identity, never an exposed server ID; prevents stale auto-send after a switch. */
+        internal fun localDictationSessionMarker(): Any? {
+            val service = current ?: return null
+            if (service.cancelled || service.finished || service.destroyed || SkydiveState.phase !is SkydiveState.Phase.Live) return null
+            return service.session
+        }
 
         fun hasSession() = current != null || SkydiveState.running
 
@@ -137,6 +175,10 @@ class SkydiveService : Service() {
         current = this
         goForeground()
         SkydiveState.set(SkydiveState.Phase.Connecting)
+        if (synchronized(localMicGate) { localMicReserved }) {
+            worker.post { finish(portalText(R.string.stt_close_recording_first), false, userStop = false) }
+            return
+        }
         val projection = intent.getParcelableExtra<Intent>(EXTRA_PROJECTION)
         val service = MobilerunAccessibilityService.getInstance()
         val book = runCatching { ModeStore.read(this) }.getOrNull()
@@ -331,13 +373,19 @@ class SkydiveService : Service() {
 
     private fun toggleMic() {
         worker.post {
-            muted = !muted
-            applyMic()
-            if (SkydiveState.phase is SkydiveState.Phase.Live) {
-                SkydiveState.set(SkydiveState.Phase.Live(muted))
-                update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
+            synchronized(localMicGate) {
+                if (localMicReserved && muted) {
+                    main.post { Toast.makeText(this, portalText(R.string.stt_close_recording_first), Toast.LENGTH_SHORT).show() }
+                    return@post
+                }
+                muted = !muted
+                applyMic()
+                if (SkydiveState.phase is SkydiveState.Phase.Live) {
+                    SkydiveState.set(SkydiveState.Phase.Live(muted))
+                    update(portalText(if (muted) R.string.skydive_muted else R.string.skydive_listening))
+                }
+                main.post { overlay?.setMic(true, muted) }
             }
-            main.post { overlay?.setMic(true, muted) }
         }
     }
 
@@ -352,8 +400,8 @@ class SkydiveService : Service() {
     }
 
     /** The microphone rests while a reply is read aloud if the user chose to pause it. */
-    private fun applyMic() {
-        val on = session?.active == true && !muted && !(speaking && !SkydiveState.keepListening(this))
+    private fun applyMic() = synchronized(localMicGate) {
+        val on = !localMicReserved && session?.active == true && !muted && !(speaking && !SkydiveState.keepListening(this))
         peer?.setMicOn(on)
         Log.d(TAG, "Mic ${if (on) "on" else "off"}${if (speaking) " (speaking)" else ""}")
     }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_title">Tajik voice typing (offline)</string>
+    <string name="stt_hint">Optional short Tajik dictation on your phone. The 69.8 MiB model is downloaded only when you request it outside a live session. Press Record, speak for up to 8 seconds, and pause to finish (or press Stop). In a live session, mute the normal microphone first. Audio never leaves this local dictation feature. Auto-send is optional; if enabled, one fast nonblank transcript is sent to the current ChatGPT session, not the recording.</string>
+    <string name="stt_install">Download model (69.8 MiB)</string>
+    <string name="stt_remove">Remove downloaded model</string>
+    <string name="stt_record">Record Tajik speech</string>
+    <string name="stt_stop">Stop and recognize</string>
+    <string name="stt_auto_send">Auto-send fast dictation once</string>
+    <string name="stt_preview">Recognized text (editable)</string>
+    <string name="stt_use">Use this text (review before sending)</string>
+    <string name="stt_ready">Offline model ready. Tap Record when ready.</string>
+    <string name="stt_no_model">Download the model once to use offline Tajik dictation.</string>
+    <string name="stt_unsupported">This optional engine requires a supported ARM64 Android phone. No online fallback is used.</string>
+    <string name="stt_install_outside_session">Stop the live session first. Open assistant settings to install the model without competing with the active session.</string>
+    <string name="stt_use_text_entry">A live session is active. Open its text entry and mute its mic to use dictation there.</string>
+    <string name="stt_mute_first">Mute the existing live microphone and wait until the assistant finishes speaking. No recording has started.</string>
+    <string name="stt_close_recording_first">Stop or close local Tajik dictation before opening the normal live microphone.</string>
+    <string name="stt_preparing">Verifying and preparing the offline model…</string>
+    <string name="stt_recording">Recording locally. Pause or tap Stop to recognize.</string>
+    <string name="stt_decoding">Recognizing Tajik speech on this device…</string>
+    <string name="stt_no_speech">No speech recognized. Nothing was sent.</string>
+    <string name="stt_preview_ready">Review or edit the recognized text.</string>
+    <string name="stt_slow_preview">This recording decoded slower than the fast threshold. Auto-send was not used; review the text.</string>
+    <string name="stt_downloading">Downloading verified model files…</string>
+    <string name="stt_download_progress">Download and verification: %1$d%%</string>
+    <string name="stt_download_failed">Model installation or verification failed. No partial model is used. Retry or check free storage.</string>
+    <string name="stt_removing">Removing local model…</string>
+    <string name="stt_cancelling">Cancelling…</string>
+    <string name="stt_permission_ready">Microphone allowed. Tap Record when ready.</string>
+    <string name="stt_permission_denied">Microphone permission denied. Nothing recorded.</string>
+    <string name="stt_session_changed">The original live session is not available. Nothing was sent.</string>
+    <string name="stt_error">Local recognition could not finish. No audio was uploaded. Check the model, permissions, and free memory.</string>
+    <string name="stt_metrics">Measured here: initial verification %1$d ms; initial model load %2$d ms; recognition %3$d ms / audio %4$d ms; local RTF %5$.3f. Not server latency.</string>
+    <string name="stt_attribution">Alpha Cephei Vosk Tajik v0.61; int8 quantization by krut42 (Apache-2.0), local sherpa-onnx v1.13.8 runtime. First use may take seconds to load. Speed is measured on your device.</string>
+</resources>

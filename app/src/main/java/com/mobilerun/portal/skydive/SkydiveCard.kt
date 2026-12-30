@@ -135,6 +135,10 @@ class SkydiveCard(private val activity: Activity) {
         view.speakingGroup.setOnCheckedChangeListener { _, id ->
             SkydiveState.setKeepListening(app, id == view.speakingListen.id)
         }
+        view.tajikVoiceSetup.isEnabled = !SkydiveState.running
+        view.tajikVoiceSetup.setOnClickListener {
+            if (!SkydiveState.running) com.mobilerun.portal.speech.tts.TajikVoicePanel.show(activity)
+        }
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.skydive_options)
             .setView(view.root)

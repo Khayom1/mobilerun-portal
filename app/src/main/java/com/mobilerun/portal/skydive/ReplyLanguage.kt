@@ -1,5 +1,6 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.speech.tts.TajikText
 import java.text.Normalizer
 import java.util.Locale
 
@@ -23,6 +24,7 @@ internal object ReplyLanguage {
 
     /** The most likely language when the guess is confident; text in plain letters is otherwise read as English. */
     fun pick(guesses: List<Pair<Locale, Float>>, text: String): Locale? {
+        if (TajikText.positive(text)) return Locale.forLanguageTag("tg-TJ")
         val plain = !otherLetters(text)
         val best = guesses.maxByOrNull { it.second }
         return best?.takeIf { it.second >= if (plain) FIRM else SURE }?.first ?: Locale.US.takeIf { plain }
@@ -35,6 +37,7 @@ internal object ReplyLanguage {
      */
     fun reading(text: String, toLatin: (String) -> String?, guesses: (String) -> List<Pair<Locale, Float>>): Reading {
         val language = pick(guesses(text), text)
+        if (language?.language == "tg" || language?.language == "tgk") return Reading(language, null)
         val words = text.split(SPACES).filter { it.isNotEmpty() }
         val other = words.filter(::otherLetters)
         val english = language?.language == "en"

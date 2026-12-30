@@ -18,6 +18,8 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.widget.doAfterTextChanged
 import com.mobilerun.portal.R
+import com.mobilerun.portal.speech.stt.TajikDictationActivity
+import java.lang.ref.WeakReference
 import com.mobilerun.portal.assistant.AssistantLaunchActivity
 import com.mobilerun.portal.modes.AssistantMode
 import com.mobilerun.portal.modes.GamePicker
@@ -129,6 +131,7 @@ class SkydiveSayActivity : Activity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.localized(newBase))
 
     private lateinit var binding: ActivitySkydiveSayBinding
+    private var dictationMarker: WeakReference<Any>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,6 +139,16 @@ class SkydiveSayActivity : Activity() {
         setContentView(binding.root)
         setFinishOnTouchOutside(true)
         binding.skydiveSaySend.setOnClickListener { send() }
+        findViewById<android.view.View>(R.id.skydive_tajik_speech).setOnClickListener {
+            val marker = SkydiveService.localDictationSessionMarker()
+            if (marker == null) {
+                Toast.makeText(this, R.string.stt_session_changed, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            dictationMarker = WeakReference(marker)
+            startActivityForResult(TajikDictationActivity.intent(this, fromTextEntry = true,
+                allowAuto = binding.skydiveSayText.text.isNullOrBlank()), TAJIK_DICTATION)
+        }
         binding.skydiveContinueTask.setOnClickListener {
             // Only an explicit button or exact typed phrase requests a recap.
             send(getString(R.string.context_continue_phrase))
@@ -151,11 +164,33 @@ class SkydiveSayActivity : Activity() {
         binding.skydiveSayText.requestFocus()
     }
 
+    @Deprecated("Activity result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != TAJIK_DICTATION) return
+        val old = dictationMarker?.get()
+        dictationMarker = null
+        if (resultCode != RESULT_OK) return
+        val text = data?.getStringExtra(TajikDictationActivity.RESULT_TEXT)?.trim().orEmpty()
+        if (text.isBlank()) return
+        if (data?.getBooleanExtra(TajikDictationActivity.RESULT_AUTO_SEND, false) == true &&
+            old != null && old === SkydiveService.localDictationSessionMarker() &&
+            binding.skydiveSayText.text.isNullOrBlank()) {
+            send(text) // One existing typed submission; no retry, no audio upload.
+            return
+        }
+        val draft = binding.skydiveSayText.text.toString()
+        binding.skydiveSayText.setText(listOf(draft, text).filter { it.isNotBlank() }.joinToString("\n").take(8192))
+        binding.skydiveSayText.setSelection(binding.skydiveSayText.length())
+    }
+
     private fun send(text: String = binding.skydiveSayText.text.toString().trim()) {
         if (text.isEmpty()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SkydiveService.say(this, text)
         finish()
     }
+
+    private companion object { const val TAJIK_DICTATION = 421 }
 }
 
 /** Where the browser lands after "Sign in with ChatGPT": back to Portal. */

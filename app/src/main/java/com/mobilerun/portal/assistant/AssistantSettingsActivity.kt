@@ -21,6 +21,7 @@ import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.mobilerun.portal.R
+import com.mobilerun.portal.speech.stt.TajikDictationActivity
 import com.mobilerun.portal.modes.AssistantMode
 import com.mobilerun.portal.modes.AssistantModesActivity
 import com.mobilerun.portal.modes.ModeBook
@@ -69,6 +70,9 @@ class AssistantSettingsActivity : AppCompatActivity() {
         ru.setOnClickListener { saveSpeech("ru") }
         findViewById<View>(R.id.assistant_modes).setOnClickListener {
             startActivity(Intent(this, AssistantModesActivity::class.java))
+        }
+        findViewById<View>(R.id.assistant_tajik_stt).setOnClickListener {
+            startActivity(TajikDictationActivity.intent(this))
         }
         findViewById<View>(R.id.assistant_back).setOnClickListener { finish() }
         roleButton.setOnClickListener { chooseRole() }

@@ -17,3 +17,7 @@ output
 .idea
 /test/
 makeportal
+
+# Pinned official Sherpa Android runtime: verified by prepareSherpaRuntime before builds.
+/app/libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar
+/app/libs/.sherpa-runtime-*.tmp

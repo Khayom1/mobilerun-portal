@@ -48,6 +48,12 @@
         android:text="@string/context_continue_button"
         android:textAllCaps="false" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/skydive_tajik_speech"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:text="@string/stt_title" android:textAllCaps="false"/>
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <ImageButton android:id="@+id/stt_back" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/chevron_left"
+            android:contentDescription="@string/assistant_back"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/stt_title" android:textStyle="bold" android:textSize="26sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/stt_hint" android:textSize="15sp"/>
+        <Button android:id="@+id/stt_install" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:minHeight="48dp" android:text="@string/stt_install"/>
+        <Button android:id="@+id/stt_remove" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="@string/stt_remove"/>
+        <TextView android:id="@+id/stt_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:textSize="16sp" android:accessibilityLiveRegion="polite"/>
+        <Switch android:id="@+id/stt_auto_send" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/stt_auto_send"/>
+        <Button android:id="@+id/stt_record" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:minHeight="48dp" android:text="@string/stt_record"/>
+        <Button android:id="@+id/stt_stop" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="@string/stt_stop"/>
+        <Button android:id="@+id/stt_cancel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="@string/assistant_cancel"/>
+        <TextView android:id="@+id/stt_measures" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textSize="14sp" android:accessibilityLiveRegion="polite"/>
+        <EditText android:id="@+id/stt_preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:minLines="3" android:maxLength="8192"
+            android:gravity="top|start" android:inputType="textMultiLine"
+            android:imeOptions="flagNoPersonalizedLearning" android:importantForAutofill="no"
+            android:saveEnabled="false" android:hint="@string/stt_preview"/>
+        <Button android:id="@+id/stt_use" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="@string/stt_use"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/stt_attribution" android:textSize="12sp"/>
+    </LinearLayout>
+</ScrollView>
