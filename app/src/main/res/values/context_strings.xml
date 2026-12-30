@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="context_continue_button">Continue task</string>
+    <string name="context_continue_phrase">continue task</string>
+    <string name="context_continue_hint">Continue sends short recent task excerpts from this session to ChatGPT in one message. Local excerpts stay in RAM only and clear on stop. Avoid entering secrets. Server retention is not controlled by this app.</string>
+</resources>

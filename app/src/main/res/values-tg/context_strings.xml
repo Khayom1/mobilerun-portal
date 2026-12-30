@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="context_continue_button">Идомаи вазифа</string>
+    <string name="context_continue_phrase">идомаи вазифа</string>
+    <string name="context_continue_hint">«Идомаи вазифа» порчаҳои кӯтоҳи вазифаҳои охирини ҳамин ҷаласаро дар як паём ба ChatGPT мефиристад. Онҳо дар RAM ҳастанд ва ҳангоми қатъ тоза мешаванд. Маълумоти махфиро нанавис. Барнома нигоҳдории маълумотро дар сервер идора намекунад.</string>
+</resources>

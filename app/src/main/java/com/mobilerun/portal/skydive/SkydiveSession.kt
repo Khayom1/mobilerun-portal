@@ -76,7 +76,7 @@ internal class SkydiveSession(
 
     private class Ready(val id: String, val stamp: Long?, val command: JSONObject, val epoch: Int)
     private class Preview(val type: String, val epoch: Int)
-    private class Pending(val eventId: String, val submissionId: String, val cancel: () -> Unit)
+    private class Pending(val eventId: String, val submissionId: String, val cancel: () -> Unit, val excerpt: String?)
     private class Held(val anchor: Pictures.Picture, var x: Float, var y: Float, val cancel: () -> Unit)
     private class Tap(val stamp: Long, val x: Float, val y: Float, val endNs: Long, var paired: Boolean = false)
     private class Note(val text: String, val x: Float, val y: Float, val atNs: Long)
@@ -88,6 +88,7 @@ internal class SkydiveSession(
     private var created = false
     private var initialText: String? = null
     private var pending: Pending? = null
+    private val contextAid = SessionContextAid()
     private var lastBatch: Long? = null
     private val previews = HashMap<String, Preview>()
     private val finished = HashSet<String>()
@@ -159,19 +160,25 @@ internal class SkydiveSession(
     }
 
     /** A typed instruction: the first one, or steering while the session runs. */
-    fun say(text: String): Boolean {
+    fun say(text: String): Boolean = submit(text, allowContext = true)
+
+    private fun submit(text: String, allowContext: Boolean): Boolean {
         val t = text.trim()
         if (closed || !created || pending != null || t.isEmpty() || t.length > 8192) return false
+        val continuation = allowContext && SessionContextAid.isContinuation(t)
+        val wireText = if (continuation) contextAid.continueText(t) else t
+        if (wireText.length > 8192) return false
+        val excerpt = if (allowContext && !continuation) SessionContextAid.safeExcerpt(t) else null
         val eventId = newId()
         val submissionId = newId()
         if (!link.send(JSONObject()
                 .put("type", "input.text.append")
                 .put("source", "typed")
-                .put("text", t)
+                .put("text", wireText)
                 .put("event_id", eventId)
                 .put("submission_id", submissionId))
         ) return false
-        pending = Pending(eventId, submissionId, link.after(HANDSHAKE_MS) { end("ChatGPT didn't receive the message", false) })
+        pending = Pending(eventId, submissionId, link.after(HANDSHAKE_MS) { end("ChatGPT didn't receive the message", false) }, excerpt)
         awaitingAnswer = true
         if (active) interrupt("new instruction")
         return true
@@ -200,6 +207,7 @@ internal class SkydiveSession(
         laterFlush = null
         closed = true
         initialText = null
+        contextAid.clear()
         handshake?.invoke()
         pending?.cancel?.invoke()
         if (sendClose && (active || pending != null)) link.send(JSONObject().put("type", "session.close").put("event_id", newId()))
@@ -217,7 +225,7 @@ internal class SkydiveSession(
             if (text != null) return end("ChatGPT returned a different session", false)
         }
         created = true
-        if (text == null) activate() else if (!say(text)) end("Couldn't send the task", false)
+        if (text == null) activate() else if (!submit(text, allowContext = false)) end("Couldn't send the task", false)
     }
 
     private fun activate() {
@@ -235,6 +243,7 @@ internal class SkydiveSession(
         if (sub != null && sub != JSONObject.NULL && sub != p.submissionId) return
         p.cancel()
         pending = null
+        contextAid.accepted(p.excerpt)
         activate()
     }
 
@@ -258,6 +267,7 @@ internal class SkydiveSession(
             link.answering(false)
         }
         link.reply(text)
+        contextAid.displayed(text)
     }
 
     private fun onLabel(m: JSONObject) {

@@ -680,6 +680,78 @@ class SkydiveSessionTest {
     }
 
     @Test
+    fun explicitContinueReusesOneMessageAndOnlyAcceptedDisplayedText() {
+        val rig = Rig()
+        rig.start()
+        assertTrue(rig.session.say("Open the settings page"))
+        val typed = rig.sent.single()
+        assertEquals("Open the settings page", typed.getString("text"))
+        assertFalse(rig.session.say("continue"))
+        rig.receive("""{"type":"input.accepted","client_event_id":"wrong"}""")
+        assertFalse(rig.session.say("continue"))
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", typed.getString("event_id")).put("submission_id", typed.getString("submission_id")).toString())
+        rig.receive("""{"type":"computer.label.updated","label":{"text":"Opened the settings"}}""")
+        assertEquals(1, rig.sent.size)
+        assertTrue(rig.session.say("идома"))
+        val continuation = rig.sent.last()
+        assertEquals(2, rig.sent.size)
+        assertEquals("input.text.append", continuation.getString("type"))
+        assertTrue(continuation.getString("text").contains("Accepted user task: Open the settings page"))
+        assertTrue(continuation.getString("text").contains("Assistant text shown: Opened the settings"))
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", continuation.getString("event_id")).toString())
+        assertTrue(rig.session.say("continue task"))
+        assertEquals(1, rig.sent.last().getString("text").lineSequence().count { it.startsWith("Accepted user task:") })
+        assertFalse(rig.sent.last().getString("text").contains("Accepted user task: идома"))
+    }
+
+    @Test
+    fun gesturesKeepExistingResultsAndNeverEnterRecap() {
+        val rig = Rig()
+        rig.start()
+        rig.picture(10)
+        rig.ready(10L to move(1, 1), 10L to click)
+        rig.advance(SkydiveSession.RESULT_AFTER_INPUT_MS)
+        assertEquals(listOf("succeeded", "succeeded"), rig.results())
+        assertTrue(rig.sent.all { it.optString("type") == "computer.command.results" })
+        assertTrue(rig.session.say("continue"))
+        assertEquals("continue", rig.sent.last().getString("text"))
+    }
+
+    @Test
+    fun modeSetupIsNotRecordedAndStopDoesNotCarryContextIntoNewSession() {
+        val rig = Rig()
+        rig.session.start("Selected mode and private startup instructions")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        val initial = rig.sent.single()
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", initial.getString("event_id")).toString())
+        rig.receive("""{"type":"computer.label.updated","label":{"text":"Ready for the task"}}""")
+        assertTrue(rig.session.say("continue"))
+        assertFalse(rig.sent.last().getString("text").contains("private startup instructions"))
+        assertTrue(rig.sent.last().getString("text").contains("Ready for the task"))
+        rig.session.stop()
+        assertFalse(rig.session.say("continue"))
+        val fresh = Rig()
+        fresh.start()
+        assertTrue(fresh.session.say("continue"))
+        assertEquals("continue", fresh.sent.single().getString("text"))
+    }
+
+    @Test
+    fun sensitiveTypedContentIsNeverIncludedInContinuation() {
+        val rig = Rig()
+        rig.start()
+        assertTrue(rig.session.say("My password is private"))
+        val sent = rig.sent.single()
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", sent.getString("event_id")).toString())
+        assertTrue(rig.session.say("продолжай"))
+        assertEquals("продолжай", rig.sent.last().getString("text"))
+    }
+
+    @Test
     fun steeringSkipsCommandsUntilReceived() {
         val rig = Rig()
         rig.start()

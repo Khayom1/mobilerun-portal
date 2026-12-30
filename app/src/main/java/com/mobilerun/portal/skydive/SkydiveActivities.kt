@@ -16,6 +16,7 @@ import android.service.quicksettings.TileService
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.core.widget.doAfterTextChanged
 import com.mobilerun.portal.R
 import com.mobilerun.portal.assistant.AssistantLaunchActivity
 import com.mobilerun.portal.modes.AssistantMode
@@ -135,6 +136,14 @@ class SkydiveSayActivity : Activity() {
         setContentView(binding.root)
         setFinishOnTouchOutside(true)
         binding.skydiveSaySend.setOnClickListener { send() }
+        binding.skydiveContinueTask.setOnClickListener {
+            // Only an explicit button or exact typed phrase requests a recap.
+            send(getString(R.string.context_continue_phrase))
+        }
+        binding.skydiveSayText.doAfterTextChanged { entered ->
+            binding.skydiveContinueTask.isEnabled = entered.isNullOrBlank()
+        }
+        binding.skydiveContinueTask.isEnabled = binding.skydiveSayText.text.isNullOrBlank()
         binding.skydiveSayText.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_SEND) send()
             action == EditorInfo.IME_ACTION_SEND
@@ -142,8 +151,7 @@ class SkydiveSayActivity : Activity() {
         binding.skydiveSayText.requestFocus()
     }
 
-    private fun send() {
-        val text = binding.skydiveSayText.text.toString().trim()
+    private fun send(text: String = binding.skydiveSayText.text.toString().trim()) {
         if (text.isEmpty()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SkydiveService.say(this, text)
         finish()
