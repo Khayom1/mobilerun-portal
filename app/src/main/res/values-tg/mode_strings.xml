@@ -15,7 +15,7 @@
     <string name="mode_delete_confirm">Таърифи захирашудаи %1$s-ро нест кунем?</string>
     <string name="mode_save">Сабти режим</string>
     <string name="mode_name">Номи режим</string>
-    <string name="mode_key">Калиди овозии нодир (калимаҳо)</string>
+    <string name="mode_key">Калимаи фаъолкунӣ (ихтиёрӣ; пешфарз ном аст)</string>
     <string name="mode_instructions">Дастурҳои хусусии ҳамин режим</string>
     <string name="mode_error_name">Номро бо 1–80 аломат навис.</string>
     <string name="mode_error_wake">Калидро бо 2–80 ҳарф, рақам ё фосила навис.</string>

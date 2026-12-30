@@ -1,6 +1,6 @@
 package com.mobilerun.portal.skydive
 
-import com.mobilerun.portal.ui.portalText
+import android.content.SharedPreferences
 import android.accessibilityservice.AccessibilityService
 import android.animation.ValueAnimator
 import android.content.Context
@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -25,7 +24,6 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.mobilerun.portal.R
 import kotlin.math.roundToInt
 
 /**
@@ -72,7 +70,12 @@ internal class SkydiveOverlay(
     }
     private var persistent: String? = null
     private val bannerDone = Runnable { showStatus(persistent) }
-    private val bar = ControlBar(service)
+    private val appearance = DockAppearancePrefs(service)
+    private val bar = ControlBar(service, onToggleMic, onType, onStop)
+    // One listener while visible; no work in pointer, model, audio or screen capture paths.
+    private val styleChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (!closed) bar.applyAppearance(appearance.read())
+    }
     private val positionPrefs = service.getSharedPreferences("skydive_dock_position", Context.MODE_PRIVATE)
     private var preferredPosition = DockAnchor(
         positionPrefs.getFloat("x", 0.5f), positionPrefs.getFloat("y", 1f),
@@ -119,6 +122,8 @@ internal class SkydiveOverlay(
         }
         dockParams = p
         wm.addView(dock, p)
+        appearance.observe(styleChanged)
+        bar.applyAppearance(appearance.read())
     }
 
     /** Closed overlays never let a gesture through: the session has ended. Main thread only. */
@@ -127,6 +132,7 @@ internal class SkydiveOverlay(
 
     fun close() {
         closed = true
+        appearance.forget(styleChanged)
         main.removeCallbacks(restoreDock)
         main.removeCallbacks(bannerDone)
         pointer.stop()
@@ -405,93 +411,6 @@ internal class SkydiveOverlay(
             canvas.drawPath(arrow, fill)
             canvas.drawPath(arrow, outline)
             canvas.restore()
-        }
-    }
-
-    private inner class ControlBar(context: Context) : LinearLayout(context) {
-        private val mic = Glyph(context, Glyph.MIC) { onToggleMic() }
-        private val keys = Glyph(context, Glyph.KEYBOARD) { onType() }
-        private val stop = Glyph(context, Glyph.STOP) { onStop() }
-
-        init {
-            orientation = HORIZONTAL
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(30).toFloat()
-                setColor(0xF2121216.toInt())
-                setStroke(dp(1), 0x33FFFFFF)
-            }
-            elevation = dp(8).toFloat()
-            for (g in listOf(mic, keys, stop)) addView(g, LayoutParams(dp(46), dp(46)).apply { setMargins(dp(3), 0, dp(3), 0) })
-            mic.contentDescription = context.portalText(R.string.skydive_mute)
-            keys.contentDescription = context.portalText(R.string.skydive_type)
-            stop.contentDescription = context.portalText(R.string.skydive_stop)
-        }
-
-        fun setMic(available: Boolean, muted: Boolean) {
-            mic.visibility = if (available) View.VISIBLE else View.GONE
-            mic.shape = if (muted) Glyph.MIC_OFF else Glyph.MIC
-            mic.contentDescription = context.portalText(if (muted) R.string.skydive_unmute else R.string.skydive_mute)
-            mic.invalidate()
-        }
-    }
-
-    /** A round button that paints its own symbol. */
-    private class Glyph(context: Context, var shape: Int, click: () -> Unit) : View(context) {
-        companion object {
-            const val MIC = 0
-            const val MIC_OFF = 1
-            const val KEYBOARD = 2
-            const val STOP = 3
-        }
-
-        private val d = context.resources.displayMetrics.density
-        private val disc = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            strokeCap = Paint.Cap.ROUND
-            strokeWidth = 2.2f * d
-        }
-        private val r = RectF()
-
-        init {
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { click() }
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            disc.color = if (shape == STOP) 0xFFE5484D.toInt() else 0x26FFFFFF
-            canvas.drawCircle(cx, cy, minOf(cx, cy), disc)
-            when (shape) {
-                MIC, MIC_OFF -> {
-                    ink.style = Paint.Style.FILL
-                    r.set(cx - 4 * d, cy - 10 * d, cx + 4 * d, cy + 3 * d)
-                    canvas.drawRoundRect(r, 4 * d, 4 * d, ink)
-                    ink.style = Paint.Style.STROKE
-                    r.set(cx - 7.5f * d, cy - 6 * d, cx + 7.5f * d, cy + 6.5f * d)
-                    canvas.drawArc(r, 0f, 180f, false, ink)
-                    canvas.drawLine(cx, cy + 6.5f * d, cx, cy + 10 * d, ink)
-                    if (shape == MIC_OFF) canvas.drawLine(cx - 9 * d, cy - 10 * d, cx + 9 * d, cy + 10 * d, ink)
-                }
-                KEYBOARD -> {
-                    ink.style = Paint.Style.STROKE
-                    r.set(cx - 11 * d, cy - 7 * d, cx + 11 * d, cy + 7 * d)
-                    canvas.drawRoundRect(r, 3 * d, 3 * d, ink)
-                    ink.style = Paint.Style.FILL
-                    for (row in 0..1) for (col in 0..3) {
-                        canvas.drawCircle(cx - 6.3f * d + col * 4.2f * d, cy - 2.5f * d + row * 4 * d, 1.1f * d, ink)
-                    }
-                    canvas.drawLine(cx - 5 * d, cy + 4.3f * d, cx + 5 * d, cy + 4.3f * d, ink.apply { style = Paint.Style.STROKE })
-                }
-                STOP -> {
-                    ink.style = Paint.Style.FILL
-                    r.set(cx - 6 * d, cy - 6 * d, cx + 6 * d, cy + 6 * d)
-                    canvas.drawRoundRect(r, 2 * d, 2 * d, ink)
-                }
-            }
         }
     }
 }

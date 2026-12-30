@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mm_library">Your modes</string>
+    <string name="mm_home_tools">Device tools</string>
+    <string name="mm_system_role">System assistant</string>
+    <string name="mm_speech_tools">Voice tools</string>
+    <string name="mm_dictation_controls">Recording</string>
+    <string name="mm_models">Language model</string>
+    <string name="mm_review">Review your words</string>
+    <string name="mm_account_settings">Language &amp; assistant</string>
+    <string name="mm_expanded">Expanded</string>
+    <string name="mm_collapsed">Collapsed</string>
+    <string name="mm_session">Session</string>
+    <string name="mm_task_options">Task options</string>
+</resources>

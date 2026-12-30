@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_local_command_hint">Во время сеанса откройте клавиатуру и введите «включи режим Учёба». Также можно использовать офлайн-диктовку на таджикском. Обычная голосовая беседа не переключает локальные режимы.</string>
+    <string name="mode_saved_verified">Режим сохранён: %1$s</string>
+    <string name="mode_delete_active_first">Перед удалением остановите этот режим.</string>
+    <string name="mode_command_not_found">Однозначного совпадения нет. Проверьте название или ключ в разделе «Режимы». Команда не отправлена.</string>
+    <string name="mode_switch_stop">Остановить сеанс для переключения</string>
+    <string name="mode_switch_wait">Остановка текущего сеанса…</string>
+    <string name="mode_switch_hint">Чтобы включить «%1$s», сначала остановите текущий сеанс. Его локальный контекст будет очищен. Затем подтвердите новый сеанс.</string>
+    <string name="mode_switch_ready">Предыдущий сеанс закрыт. Нажмите «Продолжить», чтобы заново разрешить показ экрана.</string>
+</resources>

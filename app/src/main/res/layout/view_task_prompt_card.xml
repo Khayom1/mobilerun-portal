@@ -1,41 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="20dp"
     app:cardBackgroundColor="@color/task_prompt_card_surface"
-    app:cardCornerRadius="18dp"
+    app:cardCornerRadius="24dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/task_prompt_stroke"
     app:strokeWidth="1dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="18dp">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="top|center_vertical"
             android:orientation="horizontal">
-
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/task_prompt_card_title"
                     android:textColor="@color/task_prompt_text_primary"
-                    android:textSize="18sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -44,22 +40,27 @@
                     android:text="@string/task_prompt_card_subtitle"
                     android:textColor="@color/task_prompt_text_secondary"
                     android:textSize="13sp" />
-
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/task_prompt_history_button"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:minWidth="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:minWidth="48dp"
                 android:paddingHorizontal="0dp"
-                android:text="@string/task_prompt_history_button"
+                android:contentDescription="@string/task_prompt_history_button"
+                android:tooltipText="@string/task_prompt_history_button"
+                app:icon="@drawable/ic_clock"
+                app:iconSize="22dp"
+                app:iconPadding="0dp"
+                app:iconGravity="textStart"
+                app:iconTint="@color/mobilerun_primary"
                 android:textAllCaps="false"
                 android:textColor="@color/task_prompt_accent_light"
                 app:backgroundTint="@android:color/transparent"
                 app:rippleColor="@color/task_prompt_chip_info_bg" />
-
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -73,14 +74,12 @@
             app:cardElevation="0dp"
             app:strokeColor="@color/task_prompt_stroke"
             app:strokeWidth="1dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:foreground="?attr/selectableItemBackground"
                 android:orientation="vertical"
                 android:padding="14dp">
-
                 <TextView
                     android:id="@+id/task_prompt_latest_label"
                     android:layout_width="wrap_content"
@@ -97,7 +96,6 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
                     <TextView
                         android:id="@+id/task_prompt_task_state_chip"
                         android:layout_width="wrap_content"
@@ -109,7 +107,6 @@
                         android:textColor="@color/task_prompt_text_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
 
                 <TextView
@@ -136,7 +133,8 @@
                     android:id="@+id/task_prompt_cancel_button"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="12dp"
                     android:paddingHorizontal="0dp"
                     android:text="@string/task_prompt_cancel_button"
@@ -146,9 +144,7 @@
                     app:backgroundTint="@android:color/transparent"
                     app:iconTint="@color/task_prompt_error"
                     app:rippleColor="@color/task_prompt_chip_error_bg" />
-
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -164,7 +160,6 @@
             app:boxCornerRadiusTopStart="14dp"
             app:boxStrokeColor="@color/task_prompt_stroke"
             app:hintTextColor="@color/task_prompt_text_secondary">
-
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/task_prompt_input"
                 android:layout_width="match_parent"
@@ -173,24 +168,37 @@
                 android:gravity="top|start"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="6"
-                android:minLines="3"
+                android:minLines="2"
                 android:textColor="@color/task_prompt_text_primary"
                 android:textColorHint="@color/task_prompt_text_secondary"
                 android:textCursorDrawable="@drawable/task_prompt_cursor" />
-
         </com.google.android.material.textfield.TextInputLayout>
 
-        <include
-            android:id="@+id/task_prompt_settings_panel"
-            layout="@layout/view_task_prompt_settings_panel" />
-
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/task_prompt_return_to_portal_switch"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/task_options_toggle"
+            style="@style/MmActionSecondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="@string/task_prompt_return_to_portal"
-            android:textColor="@color/task_prompt_text_primary" />
+            android:text="@string/mm_task_options" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:id="@+id/task_options_panel"
+            android:visibility="gone">
+            <include
+                android:id="@+id/task_prompt_settings_panel"
+                layout="@layout/view_task_prompt_settings_panel" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/task_prompt_return_to_portal_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/task_prompt_return_to_portal"
+                android:textColor="@color/task_prompt_text_primary" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/task_prompt_status_text"
@@ -205,9 +213,10 @@
             android:id="@+id/task_prompt_retry_models_button"
             style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="8dp"
-            android:minWidth="0dp"
+            android:minWidth="48dp"
             android:paddingHorizontal="0dp"
             android:text="@string/task_prompt_retry_models"
             android:textAllCaps="false"
@@ -220,7 +229,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="16dp">
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/task_prompt_submit_button"
                 style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
@@ -244,9 +252,6 @@
                 app:indicatorSize="18dp"
                 app:trackColor="@color/task_prompt_chip_success_bg"
                 app:trackThickness="2dp" />
-
         </FrameLayout>
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_appearance_title">Панели идоракунӣ</string>
+    <string name="dock_appearance_compact">Хурд</string>
+    <string name="dock_appearance_standard">Миёна</string>
+    <string name="dock_appearance_large">Калон</string>
+    <string name="dock_appearance_size">Андоза: %1$s</string>
+    <string name="dock_appearance_opacity">Ношаффофӣ: %1$d%%</string>
+    <string name="dock_appearance_percent">%1$d%%</string>
+    <string name="dock_appearance_defaults">Барқарор кардани пешфарзҳо</string>
+</resources>

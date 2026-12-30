@@ -1,6 +1,9 @@
 package com.mobilerun.portal.assistant
 
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -22,6 +25,12 @@ class AssistantLaunchActivity : AppCompatActivity() {
     private var targetId: String? = null
     private var storageOk = false
     private var continuing = false
+    private var explicitMode = false
+    private var switchRequested = false
+    private var renderedRunning = false
+    private var stopDeadline = 0L
+    private val handler = Handler(Looper.getMainLooper())
+    private val refresh = Runnable { renderButton() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,11 +39,14 @@ class AssistantLaunchActivity : AppCompatActivity() {
         setContentView(R.layout.activity_assistant_launch)
         // Never consume external calling-app assist context or mode IDs supplied by the caller.
         val requested = savedInstanceState?.getString("mode_id") ?: ModeLaunchRequest.consume(intent)
+        explicitMode = savedInstanceState?.getBoolean("explicit_mode") ?: ModeLaunchRequest.hasToken(intent)
+        switchRequested = savedInstanceState?.getBoolean("switch_requested") == true
+        stopDeadline = savedInstanceState?.getLong("stop_deadline") ?: 0L
         val book = runCatching { ModeStore.read(this) }.getOrNull()
-        target = if (requested != null) book?.get(requested) else book?.active
+        target = if (requested != null) book?.get(requested) else if (explicitMode) null else book?.active
         targetId = target?.id
         val gameAvailable = target?.game?.let { GamePicker.available(this, it) } ?: true
-        storageOk = book != null && (requested == null || target != null) && gameAvailable
+        storageOk = book != null && ((!explicitMode && requested == null) || target != null) && gameAvailable
         val details = findViewById<TextView>(R.id.mode_launch_details)
         target?.let { mode ->
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -52,6 +64,9 @@ class AssistantLaunchActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("mode_id", targetId)
+        outState.putBoolean("explicit_mode", explicitMode)
+        outState.putBoolean("switch_requested", switchRequested)
+        outState.putLong("stop_deadline", stopDeadline)
         super.onSaveInstanceState(outState)
     }
 
@@ -60,25 +75,56 @@ class AssistantLaunchActivity : AppCompatActivity() {
         renderButton()
     }
 
+    override fun onPause() {
+        handler.removeCallbacks(refresh)
+        super.onPause()
+    }
+
     private fun renderButton() {
         val running = SkydiveService.hasSession()
+        renderedRunning = running
+        val switching = explicitMode && target != null && storageOk
+        val waiting = switchRequested && running && SystemClock.elapsedRealtime() < stopDeadline
         findViewById<Button>(R.id.assistant_continue).apply {
-            isEnabled = running || storageOk
-            setText(if (running) R.string.mode_stop else R.string.assistant_continue)
+            isEnabled = !waiting && (if (explicitMode) storageOk else running || storageOk)
+            setText(when {
+                waiting -> R.string.mode_switch_wait
+                running && switching -> R.string.mode_switch_stop
+                running -> R.string.mode_stop
+                else -> R.string.assistant_continue
+            })
         }
         findViewById<TextView>(R.id.mode_launch_status).apply {
-            visibility = if (running) View.VISIBLE else View.GONE
-            setText(R.string.mode_stop_hint)
+            visibility = if (running || switchRequested) View.VISIBLE else View.GONE
+            text = when {
+                waiting -> getString(R.string.mode_switch_wait)
+                running && switching -> getString(R.string.mode_switch_hint, target!!.name)
+                running -> getString(R.string.mode_stop_hint)
+                else -> getString(R.string.mode_switch_ready)
+            }
         }
+        handler.removeCallbacks(refresh)
+        if (waiting) handler.postDelayed(refresh, 160L)
     }
 
     private fun proceed() {
-        if (SkydiveService.hasSession()) {
-            // Explicit button: stop only. Do not auto-launch or reuse an old media/session token.
+        val running = SkydiveService.hasSession()
+        // A tap on a stale Continue button must never silently become a Stop, or vice versa.
+        if (running != renderedRunning) {
+            if (!running && explicitMode) switchRequested = true
+            renderButton()
+            return
+        }
+        if (running) {
+            if (explicitMode && (!storageOk || target == null)) return
+            // Only this explicit click stops the old session. A second click after teardown
+            // requests a new MediaProjection: no old grant, session identity or history is reused.
             SkydiveService.stop(this)
-            ModeStore.clearRuntime()
-            findViewById<TextView>(R.id.mode_launch_status).setText(R.string.mode_stopping)
-            finish()
+            if (explicitMode) {
+                switchRequested = true
+                stopDeadline = SystemClock.elapsedRealtime() + 6000L
+                renderButton()
+            } else finish()
             return
         }
         if (!storageOk) return

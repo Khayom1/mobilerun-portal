@@ -48,6 +48,7 @@ import com.mobilerun.portal.state.ConnectionStateManager
 import com.mobilerun.portal.taskprompt.PortalBalanceRepository
 import com.mobilerun.portal.taskprompt.PortalCloudClient
 import com.mobilerun.portal.triggers.TriggerRepository
+import com.mobilerun.portal.ui.PanelNavigation
 import com.mobilerun.portal.ui.AppLanguage
 import com.mobilerun.portal.ui.addWhitespaceStrippingWatcher
 import com.mobilerun.portal.ui.triggers.TriggerRulesActivity
@@ -173,6 +174,17 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        PanelNavigation.disclosure(binding.sectionReverse, binding.panelReverse, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionPermissions, binding.panelPermissions, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionAutomation, binding.panelAutomation, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionUpdates, binding.panelUpdates, savedInstanceState)
+        binding.settingsDockAppearance.setOnClickListener {
+            com.mobilerun.portal.skydive.DockAppearanceDialog.show(this)
+        }
+        binding.settingsDeviceTools.setOnClickListener {
+            startActivity(Intent(this, com.mobilerun.portal.ui.MainActivity::class.java).setAction(ACTION_DEVICE_TOOLS))
+            finish()
+        }
         binding.rowAssistant.setOnClickListener { startActivity(Intent(this, AssistantSettingsActivity::class.java)) }
 
         configManager = ConfigManager.getInstance(this)
@@ -191,6 +203,11 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
         setupEventFilters()
         setupUpdateSection()
         setupResetButton()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        PanelNavigation.save(outState, binding.panelReverse, binding.panelPermissions, binding.panelAutomation, binding.panelUpdates)
     }
 
     private fun setupToolbar() {
@@ -1406,6 +1423,7 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
     }
 
     companion object {
+        internal const val ACTION_DEVICE_TOOLS = "com.khayom.missminutes.action.DEVICE_TOOLS"
         private const val MIN_PORT = 1024
         private const val MAX_PORT = 65535
         private val SMS_CLOUD_REQUIRED_PERMISSIONS = listOf(

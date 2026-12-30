@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mm_library">Режимҳои шумо</string>
+    <string name="mm_home_tools">Абзорҳои дастгоҳ</string>
+    <string name="mm_system_role">Ёвари система</string>
+    <string name="mm_speech_tools">Абзорҳои овозӣ</string>
+    <string name="mm_dictation_controls">Сабти овоз</string>
+    <string name="mm_models">Модели забон</string>
+    <string name="mm_review">Санҷиши матн</string>
+    <string name="mm_account_settings">Забон ва ёвар</string>
+    <string name="mm_expanded">Кушода</string>
+    <string name="mm_collapsed">Пӯшида</string>
+    <string name="mm_session">Ҷаласа</string>
+    <string name="mm_task_options">Танзимоти вазифа</string>
+</resources>

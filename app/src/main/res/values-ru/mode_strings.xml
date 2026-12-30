@@ -15,7 +15,7 @@
     <string name="mode_delete_confirm">Удалить сохранённое определение %1$s?</string>
     <string name="mode_save">Сохранить режим</string>
     <string name="mode_name">Название режима</string>
-    <string name="mode_key">Уникальный голосовой ключ (слова)</string>
+    <string name="mode_key">Ключ для активации (по умолчанию — название)</string>
     <string name="mode_instructions">Личные инструкции этого режима</string>
     <string name="mode_error_name">Введите название (1–80 символов).</string>
     <string name="mode_error_wake">Введите ключ из 2–80 букв, цифр и пробелов.</string>

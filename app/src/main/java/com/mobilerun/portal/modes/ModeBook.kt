@@ -51,8 +51,10 @@ internal data class ModeBook(
 
     fun delete(id: String) = copy(entries = entries.filterNot { it.id == id }, selectedId = selectedId.takeUnless { it == id })
 
-    /** An exact key or assistant-name + key. Bare assistant names keep their usual meaning. */
+    /** Local wake listener also accepts an exact key (with or without the assistant name). */
     fun match(transcript: String?): AssistantMode? {
+        if (transcript == null || transcript.length > 256) return null
+        ModeActivationCommand.parse(transcript)?.let { return it.resolve(this) }
         val text = WakePhrase.normalize(transcript)
         val bare = WakePhrase.aliases.firstOrNull { text.startsWith("$it ") }
             ?.let { text.removePrefix("$it ") } ?: text

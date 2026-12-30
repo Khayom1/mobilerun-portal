@@ -2,38 +2,38 @@
 <resources>
     <!--
         Mobilerun design tokens.
-        Source: docs/superpowers/specs/2026-05-20-android-theme-redesign-design.md
-        Each value is the OKLCH-spec color converted to sRGB via scripts/oklch_to_hex.py.
+        Miss Minutes: jade, ink and pale mint.
+        Semantic tokens keep status and data roles independent of brand colors.
         Light-mode hex values live here. Dark overrides live in values-night/colors.xml
         under the same names.
     -->
 
     <!-- Surface tokens -->
-    <color name="mobilerun_background">#FBFAF7</color>             <!-- oklch(0.985 0.004 85) -->
-    <color name="mobilerun_foreground">#272320</color>             <!-- oklch(0.26 0.008 65)   -->
-    <color name="mobilerun_card">#FFFDFA</color>                   <!-- oklch(0.995 0.005 85)  -->
-    <color name="mobilerun_card_foreground">#272320</color>        <!-- oklch(0.26 0.008 65)   -->
-    <color name="mobilerun_popover">#FFFDFA</color>                <!-- oklch(0.995 0.005 85)  -->
-    <color name="mobilerun_popover_foreground">#272320</color>     <!-- oklch(0.26 0.008 65)   -->
+    <color name="mobilerun_background">#F1F5F2</color>
+    <color name="mobilerun_foreground">#152B2B</color>
+    <color name="mobilerun_card">#FCFEFB</color>
+    <color name="mobilerun_card_foreground">#152B2B</color>
+    <color name="mobilerun_popover">#FCFEFB</color>
+    <color name="mobilerun_popover_foreground">#152B2B</color>
 
     <!-- Brand -->
-    <color name="mobilerun_primary">#4566D9</color>                <!-- oklch(0.55 0.18 268)   -->
-    <color name="mobilerun_primary_foreground">#F7F8FC</color>     <!-- oklch(0.98 0.005 268)  -->
-    <color name="mobilerun_secondary">#F3F0EA</color>              <!-- oklch(0.955 0.008 85)  -->
-    <color name="mobilerun_secondary_foreground">#272320</color>   <!-- oklch(0.26 0.008 65)   -->
+    <color name="mobilerun_primary">#00675F</color>
+    <color name="mobilerun_primary_foreground">#FFFFFF</color>
+    <color name="mobilerun_secondary">#DFEDE6</color>
+    <color name="mobilerun_secondary_foreground">#193F3B</color>
 
     <!-- Muted / accent / destructive -->
-    <color name="mobilerun_muted">#F3F0EA</color>                  <!-- oklch(0.955 0.008 85)  -->
-    <color name="mobilerun_muted_foreground">#76706C</color>       <!-- oklch(0.55 0.01 65)    -->
-    <color name="mobilerun_accent">#E0EBFF</color>                 <!-- oklch(0.94 0.04 268)   -->
-    <color name="mobilerun_accent_foreground">#273C81</color>      <!-- oklch(0.38 0.12 268)   -->
-    <color name="mobilerun_destructive">#C74C41</color>            <!-- oklch(0.58 0.16 28)    -->
-    <color name="mobilerun_destructive_foreground">#FDFCF9</color> <!-- oklch(0.99 0.003 85)   -->
+    <color name="mobilerun_muted">#E7EFE9</color>
+    <color name="mobilerun_muted_foreground">#49605C</color>
+    <color name="mobilerun_accent">#D1EBDE</color>
+    <color name="mobilerun_accent_foreground">#104B41</color>
+    <color name="mobilerun_destructive">#AA342F</color>
+    <color name="mobilerun_destructive_foreground">#FFFFFF</color>
 
     <!-- Structural -->
-    <color name="mobilerun_border">#E6E4E0</color>                 <!-- oklch(0.92 0.006 85)   -->
-    <color name="mobilerun_input">#F5F3EF</color>                  <!-- oklch(0.965 0.006 85)  -->
-    <color name="mobilerun_ring">#4566D9</color>                   <!-- oklch(0.55 0.18 268)   -->
+    <color name="mobilerun_border">#C4D3CB</color>
+    <color name="mobilerun_input">#E9F1EB</color>
+    <color name="mobilerun_ring">#007B71</color>
 
     <!-- Chart palette -->
     <color name="chart_1">#4566D9</color>  <!-- violet -->
@@ -51,9 +51,7 @@
     <color name="mobilerun_shadow">#27241F</color>
 
     <!-- Ripple highlight: primary @ ~13% alpha (0x22). Drop the # off mobilerun_primary and prepend #22. -->
-    <color name="mobilerun_ripple">#224566D9</color>
-
-    <!-- Icon defaults: track foreground/muted-foreground so vectors flip with mode. -->
+    <color name="mobilerun_ripple">#2200675F</color>
     <color name="icon_default">@color/mobilerun_foreground</color>
     <color name="icon_muted">@color/mobilerun_muted_foreground</color>
     <color name="icon_success">@color/mobilerun_primary</color>
@@ -138,4 +136,6 @@
     <color name="task_status_tracking_timeout">@color/mobilerun_muted_foreground</color>
     <color name="task_status_unknown">@color/mobilerun_muted_foreground</color>
     <color name="task_status_ring_empty">@color/mobilerun_border</color>
+    <color name="mm_brand_ground">#163D3A</color>
+    <color name="mm_brand_title">#EDF9F1</color>
 </resources>

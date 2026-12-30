@@ -18,6 +18,8 @@ internal object ModeLaunchRequest {
         return Intent(context, AssistantLaunchActivity::class.java).putExtra(KEY, token)
     }
 
+    fun hasToken(intent: Intent) = intent.hasExtra(KEY)
+
     @Synchronized fun clear() { pending = null }
 
     @Synchronized fun consume(intent: Intent): String? {

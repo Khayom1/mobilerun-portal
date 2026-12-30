@@ -15,7 +15,7 @@
     <string name="mode_delete_confirm">Delete the saved definition of %1$s?</string>
     <string name="mode_save">Save mode</string>
     <string name="mode_name">Mode name</string>
-    <string name="mode_key">Unique wake key (words)</string>
+    <string name="mode_key">Wake key (optional; defaults to the name)</string>
     <string name="mode_instructions">Private instructions for this mode</string>
     <string name="mode_error_name">Enter a name of 1–80 characters.</string>
     <string name="mode_error_wake">Enter a wake key of 2–80 letters, numbers or spaces.</string>

@@ -56,6 +56,7 @@ class TaskPromptCardController(
     )
 
     init {
+        com.mobilerun.portal.ui.PanelNavigation.disclosure(binding.taskOptionsToggle, binding.taskOptionsPanel, null)
         binding.taskPromptHistoryButton.setOnClickListener { onOpenTaskHistory() }
 
         binding.taskPromptCancelButton.setOnClickListener {

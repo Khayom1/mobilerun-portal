@@ -22,6 +22,9 @@ import com.mobilerun.portal.speech.stt.TajikDictationActivity
 import java.lang.ref.WeakReference
 import com.mobilerun.portal.assistant.AssistantLaunchActivity
 import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.AssistantModesActivity
+import com.mobilerun.portal.modes.ModeCommandRoute
+import com.mobilerun.portal.modes.ModeLaunchRequest
 import com.mobilerun.portal.modes.GamePicker
 import com.mobilerun.portal.modes.ModeStore
 import com.mobilerun.portal.databinding.ActivitySkydiveSayBinding
@@ -139,6 +142,9 @@ class SkydiveSayActivity : Activity() {
         setContentView(binding.root)
         setFinishOnTouchOutside(true)
         binding.skydiveSaySend.setOnClickListener { send() }
+        findViewById<android.view.View>(R.id.say_open_modes)?.setOnClickListener {
+            startActivity(Intent(this, AssistantModesActivity::class.java))
+        }
         findViewById<android.view.View>(R.id.skydive_tajik_speech).setOnClickListener {
             val marker = SkydiveService.localDictationSessionMarker()
             if (marker == null) {
@@ -186,7 +192,18 @@ class SkydiveSayActivity : Activity() {
 
     private fun send(text: String = binding.skydiveSayText.text.toString().trim()) {
         if (text.isEmpty()) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SkydiveService.say(this, text)
+        when (val route = ModeCommandRoute.resolve(text) { ModeStore.read(this) }) {
+            ModeCommandRoute.Ordinary -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) SkydiveService.say(this, text)
+            is ModeCommandRoute.Confirm -> startActivity(ModeLaunchRequest.intent(this, route.mode))
+            ModeCommandRoute.NotFound, ModeCommandRoute.CannotRead -> {
+                // Keep the draft and never fall through to the remote session.
+                binding.skydiveSayText.setText(text)
+                binding.skydiveSayText.setSelection(binding.skydiveSayText.length())
+                binding.skydiveSayText.error = getString(if (route == ModeCommandRoute.CannotRead)
+                    R.string.mode_storage_error else R.string.mode_command_not_found)
+                return
+            }
+        }
         finish()
     }
 
