@@ -39,9 +39,13 @@ import android.speech.tts.TextToSpeech as SystemTts
  * microphone can rest meanwhile and ChatGPT doesn't hear itself.
  */
 @RequiresApi(Build.VERSION_CODES.R)
-internal class SkydiveVoice(context: Context, private val speaking: (Boolean) -> Unit) {
+internal class SkydiveVoice(
+    context: Context,
+    private val speaking: (Boolean) -> Unit,
+    private val captionFinished: (Long) -> Unit,
+) {
     private val app = context.applicationContext
-    private val replies = SpokenReplies()
+    private val replies = SpokenReplies(discarded = captionFinished)
     private val lock = Object()
     private val audio = app.getSystemService(AudioManager::class.java)
     // Played as call audio, like ChatGPT's own voice: same route and volume, set by the volume keys.
@@ -65,9 +69,10 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
         thread(name = "SkydiveVoice", isDaemon = true) { run() }
     }
 
-    fun say(text: String) {
-        if (closed || !replies.offer(text, System.nanoTime())) return
+    fun say(text: String, replyId: Long): Boolean {
+        if (closed || !replies.offer(text, System.nanoTime(), replyId)) return false
         synchronized(lock) { lock.notifyAll() }
+        return true
     }
 
     /** ChatGPT moved on to a new request: stop the reply being read and drop the ones waiting. */
@@ -99,7 +104,7 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
                 speaking(true)
                 audio?.requestAudioFocus(focus)
                 while (!closed) {
-                    speak(reply)
+                    try { speak(reply) } finally { reply.captionId?.let(captionFinished) }
                     // A short pause lets the room go quiet before the microphone listens again.
                     reply = replies.next() ?: run { Thread.sleep(TAIL_MS); replies.next() } ?: break
                 }

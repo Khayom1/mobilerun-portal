@@ -25,10 +25,10 @@ internal interface Device {
     fun type(text: String, done: (Outcome) -> Unit)
     fun key(chord: KeyChord, done: (Outcome) -> Unit)
     fun stroke(points: FloatArray, color: Int, width: Float)
-    fun note(text: String, x: Float, y: Float, color: Int, size: Float)
+    fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long)
     fun erase(points: FloatArray, width: Float)
     fun clearInk()
-    fun banner(text: String)
+    fun banner(text: String, replyId: Long)
     fun safetyCheckBanner()
 
     /** The session moved on: input queued for the old turn must not reach the screen. */
@@ -46,7 +46,7 @@ internal interface Link {
     fun wantFrame()
 
     /** Words ChatGPT shows the user (a label or a written note), for reading aloud. */
-    fun reply(text: String)
+    fun reply(text: String, replyId: Long)
 
     /**
      * ChatGPT started a new answer: its first output after a typed instruction ([typed]), or its first
@@ -114,6 +114,7 @@ internal class SkydiveSession(
     private var awaitingAnswer = false
     private var lastOutputNs: Long? = null
     private var afterQuiet = false
+    private var lastCaptionId = 0L
     private var handshake: (() -> Unit)? = null
 
     private val hasPointer get() = !pointerX.isNaN()
@@ -261,12 +262,14 @@ internal class SkydiveSession(
     }
 
     /** Taps after a pause are the same task going on; words after one may answer something the user said. */
-    private fun reply(text: String) {
+    private fun reply(text: String, display: (Long) -> Unit) {
         if (afterQuiet) {
             afterQuiet = false
             link.answering(false)
         }
-        link.reply(text)
+        val id = ++lastCaptionId
+        display(id)
+        link.reply(text, id)
         contextAid.displayed(text)
     }
 
@@ -276,8 +279,7 @@ internal class SkydiveSession(
         val label = m.opt("label")
         val text = (m.optJSONObject("label")?.optString("text") ?: (label as? String) ?: m.optString("text")).trim()
         if (text.isEmpty() || text.length > 8192) return
-        device.banner(text)
-        reply(text)
+        reply(text) { id -> device.banner(text, id) }
     }
 
     private fun onError(m: JSONObject) {
@@ -519,8 +521,7 @@ internal class SkydiveSession(
             "computer.label" -> {
                 val text = c.optString("text").trim()
                 if (text.isEmpty() || text.length > 8192) return done(Status.FAILED)
-                device.banner(text)
-                reply(text)
+                reply(text) { id -> device.banner(text, id) }
                 done(Status.SUCCEEDED)
             }
             "computer.ink" -> done(ink(c, picture ?: pictures.newest()))
@@ -873,8 +874,7 @@ internal class SkydiveSession(
                 notes.removeAll { now - it.atNs > NOTE_REPEAT_NS }
                 if (notes.any { it.text == text && abs(it.x - x) < 24 && abs(it.y - y) < 24 }) return Status.SUCCEEDED
                 notes += Note(text, x, y, now)
-                device.note(text, x, y, color(c.optString("color"), WHITE), (size ?: 24f) * scale)
-                reply(text)
+                reply(text) { id -> device.note(text, x, y, color(c.optString("color"), WHITE), (size ?: 24f) * scale, id) }
             }
         }
         return Status.SUCCEEDED

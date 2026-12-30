@@ -218,7 +218,10 @@ class SkydiveService : Service() {
         try {
             var token = ChatGptAccount.accessToken(this)
             if (SkydiveState.speakReplies(this)) PhononModel.fetch(this)
-            voice = SkydiveVoice(this) { on -> worker.post { speaking = on; applyMic() } }
+            voice = SkydiveVoice(this,
+                speaking = { on -> worker.post { speaking = on; applyMic() } },
+                captionFinished = { id -> main.post { view.dismissCaption(id) } },
+            )
             val link = SkydivePeer(this, true, projection, pictures, peerEvents)
             peer = link
             val offer = link.offer()
@@ -290,13 +293,18 @@ class SkydiveService : Service() {
             Log.d(TAG, line)
         }
 
-        override fun reply(text: String) {
-            if (SkydiveState.speakReplies(this@SkydiveService)) voice?.say(text)
+        override fun reply(text: String, replyId: Long) {
+            if (SkydiveState.speakReplies(this@SkydiveService) && voice?.say(text, replyId) == true) {
+                main.post { overlay?.captionQueued(replyId) }
+            }
         }
 
         override fun answering(typed: Boolean) {
             // With the microphone paused the user can't speak over a reply, so a quiet spell means nothing.
-            if (typed || SkydiveState.keepListening(this@SkydiveService)) voice?.hush()
+            if (typed || SkydiveState.keepListening(this@SkydiveService)) {
+                main.post { overlay?.dismissCaption() }
+                voice?.hush()
+            }
         }
 
         override fun wantFrame() {

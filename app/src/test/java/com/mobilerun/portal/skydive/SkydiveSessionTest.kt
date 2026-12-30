@@ -74,8 +74,11 @@ class SkydiveSessionTest {
         override fun stroke(points: FloatArray, color: Int, width: Float) {
             actions += "stroke ${points.size / 2}"
         }
-        override fun note(text: String, x: Float, y: Float, color: Int, size: Float) {
+        val visualReplyIds = mutableListOf<Long>()
+        val spokenReplyIds = mutableListOf<Long>()
+        override fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long) {
             actions += "note $text"
+            visualReplyIds += replyId
         }
         override fun erase(points: FloatArray, width: Float) {
             actions += "erase"
@@ -86,8 +89,9 @@ class SkydiveSessionTest {
         override fun safetyCheckBanner() {
             actions += "safety banner"
         }
-        override fun banner(text: String) {
+        override fun banner(text: String, replyId: Long) {
             actions += "banner $text"
+            visualReplyIds += replyId
         }
         var interrupts = 0
         override fun interrupted() {
@@ -116,8 +120,9 @@ class SkydiveSessionTest {
         }
         var frames = 0
         val replies = mutableListOf<String>()
-        override fun reply(text: String) {
+        override fun reply(text: String, replyId: Long) {
             replies += text
+            spokenReplyIds += replyId
         }
 
         /** Each new answer: how many replies came before it, and whether it followed typing. */
@@ -546,6 +551,8 @@ class SkydiveSessionTest {
         rig.ready(10L to """{"type":"computer.label","text":"Which one?"}""", 10L to note, 10L to note)
         rig.receive("""{"type":"computer.label.updated","label":{"text":"Opening Settings"}}""")
         assertEquals(listOf("Which one?", "391", "Opening Settings"), rig.replies)
+        assertEquals(listOf(1L, 2L, 3L), rig.visualReplyIds)
+        assertEquals(rig.visualReplyIds, rig.spokenReplyIds)
         assertTrue(rig.answers.isEmpty())
     }
 

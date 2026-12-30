@@ -70,6 +70,9 @@ internal class SkydiveOverlay(
     }
     private var persistent: String? = null
     private val bannerDone = Runnable { showStatus(persistent) }
+    private val caption = ReplyCaption()
+    private var captionOnDock = false
+    private val captionDone = Runnable { dismissCaption() }
     private val appearance = DockAppearancePrefs(service)
     private val bar = ControlBar(service, onToggleMic, onType, onStop)
     // One listener while visible; no work in pointer, model, audio or screen capture paths.
@@ -135,6 +138,7 @@ internal class SkydiveOverlay(
         appearance.forget(styleChanged)
         main.removeCallbacks(restoreDock)
         main.removeCallbacks(bannerDone)
+        dismissCaption()
         pointer.stop()
         if (layer.parent != null) wm.removeViewImmediate(layer)
         if (dock.parent != null) wm.removeViewImmediate(dock)
@@ -144,14 +148,48 @@ internal class SkydiveOverlay(
     /** The standing status line, shown whenever no banner is up. */
     fun setStatus(text: String?) {
         persistent = text
-        if (!main.hasCallbacks(bannerDone)) showStatus(text)
+        if (!captionOnDock && !main.hasCallbacks(bannerDone)) showStatus(text)
     }
 
-    /** A message from ChatGPT, shown for a while above the controls. */
-    fun banner(text: String) {
+    /** A label above the controls, or a safety banner (which never belongs to speech playback). */
+    fun banner(text: String, replyId: Long? = null) {
+        if (closed) return
+        dismissCaption()
         main.removeCallbacks(bannerDone)
+        if (replyId != null) {
+            captionOnDock = true
+            caption.show(replyId)
+            main.postDelayed(captionDone, ReplyCaption.readingTimeout(text.length))
+        } else {
+            main.postDelayed(bannerDone, ReplyCaption.readingTimeout(text.length))
+        }
         showStatus(text)
-        main.postDelayed(bannerDone, (6_500L + 40L * text.length).coerceAtMost(20_000L))
+    }
+
+    /** A single text caption, regardless of where the model places consecutive notes. */
+    fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long) {
+        if (closed) return
+        dismissCaption()
+        caption.show(replyId)
+        annotations.note(text, x, y, color, size)
+        main.postDelayed(captionDone, ReplyCaption.readingTimeout(text.length))
+    }
+
+    /** Speech was queued. Its individual completion callback normally dismisses the caption. */
+    fun captionQueued(replyId: Long) {
+        if (closed || !caption.isCurrent(replyId)) return
+        main.removeCallbacks(captionDone)
+        main.postDelayed(captionDone, ReplyCaption.VOICE_TIMEOUT_MS)
+    }
+
+    fun dismissCaption(replyId: Long? = null) {
+        if (!caption.dismiss(replyId)) return
+        main.removeCallbacks(captionDone)
+        annotations.clearNotes()
+        if (captionOnDock) {
+            captionOnDock = false
+            showStatus(persistent)
+        }
     }
 
     private fun showStatus(text: String?) {
