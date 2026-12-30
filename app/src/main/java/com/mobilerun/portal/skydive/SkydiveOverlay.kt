@@ -13,7 +13,9 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
@@ -27,7 +29,7 @@ import kotlin.math.roundToInt
 
 /**
  * Everything Skydive draws on screen: a pointer, the model's annotations, a status line and a small
- * control bar. Only the control bar takes touches, and it steps aside when the model touches under it.
+ * draggable control bar. Only the dock takes touches, and it steps aside when the model touches under it.
  * Main thread only.
  */
 @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.R)
@@ -42,7 +44,6 @@ internal class SkydiveOverlay(
     private val main = Handler(Looper.getMainLooper())
     private val insets = wm.maximumWindowMetrics.windowInsets
     private val statusInset = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
-    private val navInset = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
 
     val annotations = Annotations(service).apply { reservedTop = statusInset.toFloat() }
     private val pointer = Pointer(service)
@@ -71,11 +72,19 @@ internal class SkydiveOverlay(
     private var persistent: String? = null
     private val bannerDone = Runnable { showStatus(persistent) }
     private val bar = ControlBar(service)
-    private val dock = LinearLayout(service).apply {
+    private val positionPrefs = service.getSharedPreferences("skydive_dock_position", Context.MODE_PRIVATE)
+    private var preferredPosition = DockAnchor(
+        positionPrefs.getFloat("x", 0.5f), positionPrefs.getFloat("y", 1f),
+    ).normalized()
+    private var imeTop: Int? = null
+    private val dock = DraggableDock(service).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         addView(status, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
         addView(bar, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (r - l != oldR - oldL || b - t != oldB - oldT) post { positionDock() }
+        }
     }
     private var dockParams: WindowManager.LayoutParams? = null
     private val restoreDock = Runnable { setDockTouchable(true) }
@@ -104,11 +113,11 @@ internal class SkydiveOverlay(
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON))
         val p = params(WRAP_CONTENT, WRAP_CONTENT, 0).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y = navInset + dp(12)
+            y = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom + dp(8)
             title = "Skydive"
         }
-        wm.addView(dock, p)
         dockParams = p
+        wm.addView(dock, p)
     }
 
     /** Closed overlays never let a gesture through: the session has ended. Main thread only. */
@@ -149,15 +158,125 @@ internal class SkydiveOverlay(
 
     fun hidePointer() = pointer.hide()
 
-    /** Keep the dock above the keyboard, or above the navigation bar when there is none. */
+    /** Keep the user's position, temporarily moving the dock only when the keyboard covers it. */
     fun keyboardTop(top: Int?) {
+        val metrics = wm.maximumWindowMetrics
+        imeTop = top?.minus(metrics.bounds.top)
+        val maxStatusWidth = (metrics.bounds.width() * 0.86f).roundToInt()
+        if (status.maxWidth != maxStatusWidth) status.maxWidth = maxStatusWidth
+        positionDock()
+    }
+
+    private fun travel(): Pair<DockTravel, DockTravel>? {
+        if (closed || dock.width <= 0 || dock.height <= 0) return null
+        val metrics = wm.maximumWindowMetrics
+        val bounds = metrics.bounds
+        val safe = metrics.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                WindowInsets.Type.mandatorySystemGestures()
+        )
+        val full = DockTravel.fromDisplay(
+            bounds.width(), bounds.height(), dock.width, dock.height,
+            safe.left, safe.top, safe.right, safe.bottom, dp(8),
+        )
+        return full to full.aboveKeyboard(imeTop, bounds.height(), dock.height, dp(8))
+    }
+
+    private fun positionDock() {
         val p = dockParams ?: return
-        val screen = wm.maximumWindowMetrics.bounds.height()
-        val lift = if (top != null && top in 1 until screen) maxOf(navInset, screen - top) else navInset
-        val y = lift + dp(12)
-        if (p.y == y) return
-        p.y = y
+        if (dock.parent == null) return
+        val (full, visible) = travel() ?: return
+        val pos = visible.clamp(full.point(preferredPosition))
+        // Absolute physical screen coordinates also behave correctly in RTL locales.
+        val gravity = Gravity.TOP or Gravity.LEFT
+        if (p.gravity == gravity && p.x == pos.x && p.y == pos.y) return
+        p.gravity = gravity
+        p.x = pos.x
+        p.y = pos.y
         wm.updateViewLayout(dock, p)
+    }
+
+    private fun moveDock(screenX: Int, screenY: Int) {
+        val (full, visible) = travel() ?: return
+        val bounds = wm.maximumWindowMetrics.bounds
+        val pos = visible.clamp(DockPoint(screenX - bounds.left, screenY - bounds.top))
+        preferredPosition = full.anchor(pos, preferredPosition)
+        positionDock()
+    }
+
+    private fun saveDockPosition() {
+        positionPrefs.edit().putFloat("x", preferredPosition.x)
+            .putFloat("y", preferredPosition.y).apply()
+    }
+
+    /**
+     * Intercept only after Android's touch slop: a tap goes to the original button, while
+     * dragging from any part of the dock cancels the child's click (including the stop button).
+     * Raw screen coordinates remain stable even while the overlay window itself moves.
+     */
+    private inner class DraggableDock(context: Context) : LinearLayout(context) {
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private var downX = 0f
+        private var downY = 0f
+        private var startX = 0
+        private var startY = 0
+        private var dragging = false
+        private var suppress = false
+
+        private fun begin(event: MotionEvent) {
+            downX = event.rawX
+            downY = event.rawY
+            val at = IntArray(2).also(::getLocationOnScreen)
+            startX = at[0]
+            startY = at[1]
+            dragging = false
+            suppress = false
+        }
+
+        private fun move(event: MotionEvent): Boolean {
+            if (suppress) return true
+            val dx = event.rawX - downX
+            val dy = event.rawY - downY
+            if (!dragging && !exceedsDockTouchSlop(dx, dy, slop)) return false
+            dragging = true
+            moveDock(startX + dx.roundToInt(), startY + dy.roundToInt())
+            return true
+        }
+
+        private fun finish() {
+            if (dragging) saveDockPosition()
+            dragging = false
+            suppress = false
+        }
+
+        override fun onInterceptTouchEvent(event: MotionEvent): Boolean = when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { begin(event); false }
+            MotionEvent.ACTION_MOVE -> move(event)
+            MotionEvent.ACTION_POINTER_DOWN -> { suppress = true; true }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val wasDragging = dragging || suppress
+                finish()
+                wasDragging
+            }
+            else -> dragging || suppress
+        }
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> begin(event)
+                MotionEvent.ACTION_MOVE -> move(event)
+                MotionEvent.ACTION_POINTER_DOWN -> suppress = true
+                MotionEvent.ACTION_UP -> {
+                    if (!dragging && !suppress) performClick()
+                    finish()
+                }
+                MotionEvent.ACTION_CANCEL -> finish()
+            }
+            // Background/status areas can start a drag too, without triggering any button.
+            return true
+        }
+
+        override fun performClick(): Boolean = super.performClick()
     }
 
     /**
