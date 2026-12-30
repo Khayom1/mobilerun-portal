@@ -28,4 +28,15 @@
     <string name="mode_stop_title">Для переключения нужно остановить текущий сеанс</string>
     <string name="mode_stop_hint">Сначала остановите текущий сеанс. Его локальный контекст будет очищен. После завершения снова активируйте выбранный режим с новым подтверждением.</string>
     <string name="mode_stopping">Остановка. После закрытия сеанса выберите режим снова.</string>
+    <string name="mode_standard">Обычный режим</string>
+    <string name="mode_game_title">Игровой режим</string>
+    <string name="mode_game_pick">Выбрать установленную игру или приложение</string>
+    <string name="mode_game_no_selection">Игра не выбрана</string>
+    <string name="mode_game_picker_item">%1$s\n%2$s</string>
+    <string name="mode_game_desired">Желаемое число курсоров (настройка)</string>
+    <string name="mode_game_actual_hint">Текущее соединение поддерживает только 1 активный курсор и последовательные команды. Дополнительные желаемые курсоры — сохранённая настройка, а не работающий многокурсорный режим или ускорение.</string>
+    <string name="mode_game_summary">Игра: %1$s • желаемых %2$d / реально %3$d</string>
+    <string name="mode_game_empty">Приложения для запуска не найдены.</string>
+    <string name="mode_game_error">Выберите установленную игру или приложение с возможностью запуска и число курсоров от 1 до 5.</string>
+    <string name="mode_game_disclosure">Игра: %1$s (%2$s). Пакет выбранного приложения включается в инструкции режима. Желаемых курсоров: %3$d; реально поддерживается: %4$d. Приложение не запускает игру автоматически и не обходит её правила; откройте игру обычным способом.</string>
 </resources>

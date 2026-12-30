@@ -28,4 +28,15 @@
     <string name="mode_stop_title">Switch requires stopping the current session</string>
     <string name="mode_stop_hint">Stop the current session first. Its local mode context will be cleared. After it closes, activate your chosen mode again with a fresh confirmation.</string>
     <string name="mode_stopping">Stopping. When the session closes, choose a mode again.</string>
+    <string name="mode_standard">Standard mode</string>
+    <string name="mode_game_title">Game mode</string>
+    <string name="mode_game_pick">Choose installed game or app</string>
+    <string name="mode_game_no_selection">No game selected</string>
+    <string name="mode_game_picker_item">%1$s\n%2$s</string>
+    <string name="mode_game_desired">Desired cursor count (saved preference)</string>
+    <string name="mode_game_actual_hint">Current connection supports only 1 active cursor and sequential commands. Extra desired cursors are a saved preference, not a working multi-cursor feature or a performance boost.</string>
+    <string name="mode_game_summary">Game: %1$s • desired %2$d / actual %3$d</string>
+    <string name="mode_game_empty">No launchable apps were found.</string>
+    <string name="mode_game_error">Choose an installed, launchable game or app and a desired count from 1 to 5.</string>
+    <string name="mode_game_disclosure">Game: %1$s (%2$s). This selected app package ID is included in the mode instruction. Desired cursors: %3$d; actual supported cursors: %4$d. The app does not automatically launch a game or bypass its rules; you can open it normally.</string>
 </resources>

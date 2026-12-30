@@ -8,8 +8,13 @@ internal object ModeDocument {
     fun encode(book: ModeBook): ByteArray {
         val entries = JSONArray()
         book.entries.forEach { entry ->
-            entries.put(JSONObject().put("id", entry.id).put("revision", entry.revision)
-                .put("name", entry.name).put("wake", entry.wake).put("instructions", entry.instructions))
+            val item = JSONObject().put("id", entry.id).put("revision", entry.revision)
+                .put("name", entry.name).put("wake", entry.wake).put("instructions", entry.instructions)
+            entry.game?.let { game ->
+                item.put("game", JSONObject().put("package", game.packageName)
+                    .put("title", game.appTitle).put("desiredCursors", game.desiredCursors))
+            }
+            entries.put(item)
         }
         return JSONObject().put("schema", 1).put("entries", entries).toString().toByteArray(Charsets.UTF_8)
     }
@@ -22,8 +27,11 @@ internal object ModeDocument {
         require(array.length() <= ModeBook.MAX_MODES)
         val entries = (0 until array.length()).map { i ->
             val o = array.getJSONObject(i)
+            val game = if (o.has("game")) o.getJSONObject("game").let {
+                GameProfile(it.getString("package"), it.getString("title"), it.getInt("desiredCursors"))
+            } else null
             AssistantMode(o.getString("id"), o.getString("revision"), o.getString("name"),
-                o.getString("wake"), o.getString("instructions"))
+                o.getString("wake"), o.getString("instructions"), game)
         }
         require(entries.distinctBy { it.id }.size == entries.size && entries.distinctBy { it.wake }.size == entries.size)
         return ModeBook(entries)

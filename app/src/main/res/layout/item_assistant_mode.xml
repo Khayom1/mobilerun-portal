@@ -8,6 +8,8 @@
         android:textSize="18sp" android:textStyle="bold"/>
     <TextView android:id="@+id/mode_item_wake" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textSize="14sp"/>
+    <TextView android:id="@+id/mode_item_game" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" android:textSize="14sp"/>
     <TextView android:id="@+id/mode_item_active" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/mode_active_badge" android:textStyle="bold"/>
 </LinearLayout>

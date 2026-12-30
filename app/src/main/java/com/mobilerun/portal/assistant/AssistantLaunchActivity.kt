@@ -9,6 +9,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.mobilerun.portal.R
 import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.GamePicker
+import com.mobilerun.portal.modes.GameProfile
 import com.mobilerun.portal.modes.ModeLaunchRequest
 import com.mobilerun.portal.modes.ModeStore
 import com.mobilerun.portal.skydive.SkydiveService
@@ -31,16 +33,18 @@ class AssistantLaunchActivity : AppCompatActivity() {
         val book = runCatching { ModeStore.read(this) }.getOrNull()
         target = if (requested != null) book?.get(requested) else book?.active
         targetId = target?.id
-        storageOk = book != null && (requested == null || target != null)
+        val gameAvailable = target?.game?.let { GamePicker.available(this, it) } ?: true
+        storageOk = book != null && (requested == null || target != null) && gameAvailable
         val details = findViewById<TextView>(R.id.mode_launch_details)
         target?.let { mode ->
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             details.visibility = View.VISIBLE
-            details.text = getString(R.string.mode_launch_details, mode.name, mode.instructions)
+            details.text = getString(R.string.mode_launch_details, mode.name, mode.instructions) +
+                (mode.game?.let { "\n\n" + getString(R.string.mode_game_disclosure, it.appTitle, it.packageName, it.desiredCursors, GameProfile.ACTUAL_CURSORS) } ?: "")
         }
         if (!storageOk) {
             details.visibility = View.VISIBLE
-            details.setText(R.string.mode_storage_error)
+            details.setText(if (!gameAvailable) R.string.mode_game_error else R.string.mode_storage_error)
         }
         findViewById<Button>(R.id.assistant_cancel).setOnClickListener { finish() }
         findViewById<Button>(R.id.assistant_continue).setOnClickListener { proceed() }
@@ -79,6 +83,13 @@ class AssistantLaunchActivity : AppCompatActivity() {
         }
         if (!storageOk) return
         val mode = target
+        if (mode?.game?.let { !GamePicker.available(this, it) } == true) {
+            findViewById<TextView>(R.id.mode_launch_status).apply {
+                visibility = View.VISIBLE
+                setText(R.string.mode_game_error)
+            }
+            return
+        }
         val valid = runCatching {
             ModeStore.update(this) { book ->
                 if (mode != null && book.get(mode.id) != mode) error("Mode changed")

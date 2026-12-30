@@ -19,6 +19,7 @@ import androidx.annotation.RequiresApi
 import com.mobilerun.portal.R
 import com.mobilerun.portal.assistant.AssistantLaunchActivity
 import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.GamePicker
 import com.mobilerun.portal.modes.ModeStore
 import com.mobilerun.portal.databinding.ActivitySkydiveSayBinding
 import com.mobilerun.portal.service.MobilerunAccessibilityService
@@ -100,7 +101,8 @@ class SkydiveStartActivity : Activity() {
         val expectedId = intent.getStringExtra(MODE_ID)
         val expectedRevision = intent.getStringExtra(MODE_REVISION)
         return if (active == null) expectedId == null
-        else intent.getBooleanExtra(MODE_CONFIRMED, false) && expectedId == active.id && expectedRevision == active.revision
+        else intent.getBooleanExtra(MODE_CONFIRMED, false) && expectedId == active.id && expectedRevision == active.revision &&
+            (active.game?.let { GamePicker.available(this, it) } ?: true)
     }
 
     override fun onDestroy() {

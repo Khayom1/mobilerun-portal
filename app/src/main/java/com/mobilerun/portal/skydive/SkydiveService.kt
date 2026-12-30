@@ -25,6 +25,7 @@ import androidx.annotation.RequiresApi
 import com.mobilerun.portal.BuildConfig
 import com.mobilerun.portal.R
 import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.GamePicker
 import com.mobilerun.portal.modes.ModeStore
 import com.mobilerun.portal.service.MobilerunAccessibilityService
 import com.mobilerun.portal.ui.MainActivity
@@ -141,7 +142,8 @@ class SkydiveService : Service() {
         val book = runCatching { ModeStore.read(this) }.getOrNull()
         val mode = book?.active
         if (book == null || mode?.id != intent.getStringExtra(EXTRA_MODE_ID) ||
-            mode?.revision != intent.getStringExtra(EXTRA_MODE_REVISION)) {
+            mode?.revision != intent.getStringExtra(EXTRA_MODE_REVISION) ||
+            mode?.game?.let { !GamePicker.available(this, it) } == true) {
             worker.post { finish(portalText(R.string.mode_storage_error), false, userStop = false) }
             return
         }
