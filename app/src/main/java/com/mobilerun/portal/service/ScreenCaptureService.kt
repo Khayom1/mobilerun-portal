@@ -25,9 +25,9 @@ class ScreenCaptureService : Service() {
         private const val STOP_TIMEOUT_MS = 3000L
         const val NOTIFICATION_ID = 2001
 
-        const val ACTION_START_STREAM = "com.mobilerun.portal.action.START_STREAM"
-        const val ACTION_STOP_STREAM = "com.mobilerun.portal.action.STOP_STREAM"
-        const val ACTION_PERMISSION_RESULT = "com.mobilerun.portal.action.PERMISSION_RESULT"
+        const val ACTION_START_STREAM = "com.khayom.missminutes.action.START_STREAM"
+        const val ACTION_STOP_STREAM = "com.khayom.missminutes.action.STOP_STREAM"
+        const val ACTION_PERMISSION_RESULT = "com.khayom.missminutes.action.PERMISSION_RESULT"
 
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"

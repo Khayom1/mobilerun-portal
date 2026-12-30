@@ -38,9 +38,9 @@ class SkydiveService : Service() {
         private const val TAG = "SkydiveService"
         private const val CHANNEL = "skydive"
         private const val NOTIFICATION_ID = 7301
-        private const val ACTION_START = "com.mobilerun.portal.skydive.START"
-        private const val ACTION_STOP = "com.mobilerun.portal.skydive.STOP"
-        private const val ACTION_SAY = "com.mobilerun.portal.skydive.SAY"
+        private const val ACTION_START = "com.khayom.missminutes.skydive.START"
+        private const val ACTION_STOP = "com.khayom.missminutes.skydive.STOP"
+        private const val ACTION_SAY = "com.khayom.missminutes.skydive.SAY"
         private const val EXTRA_PROJECTION = "projection"
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_MODE_ID = "mode_id"

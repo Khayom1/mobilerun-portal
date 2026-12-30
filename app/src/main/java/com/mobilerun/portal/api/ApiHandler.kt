@@ -99,7 +99,7 @@ class ApiHandler(
                 "nodes (no active window / root filtered out). Toggle Mobilerun " +
                 "Accessibility off and on; reboot the device if it persists."
         private const val APP_LAUNCH_REQUIRES_ACCESSIBILITY = "App launch requires Accessibility service"
-        const val ACTION_INSTALL_RESULT = "com.mobilerun.portal.action.INSTALL_RESULT"
+        const val ACTION_INSTALL_RESULT = "com.khayom.missminutes.action.INSTALL_RESULT"
         const val EXTRA_INSTALL_SUCCESS = "install_success"
         const val EXTRA_INSTALL_MESSAGE = "install_message"
         const val EXTRA_INSTALL_PACKAGE = "install_package"
@@ -840,7 +840,7 @@ class ApiHandler(
             return ApiResponse.Error("Missing required param: 'package'")
         }
         if (packageName == context.packageName) {
-            return ApiResponse.Error("Refusing to stop Mobilerun Portal")
+            return ApiResponse.Error("Refusing to stop Miss Minutes")
         }
 
         val pm = getPackageManager()
@@ -1555,7 +1555,7 @@ class ApiHandler(
                 )
                 // Show permission dialog to guide the user
                 showInstallPermissionDialog()
-                return ApiResponse.Error("Install permission denied. Please enable 'Install unknown apps' for Mobilerun Portal in Settings.")
+                return ApiResponse.Error("Install permission denied. Please enable 'Install unknown apps' for Miss Minutes in Settings.")
             }
 
             if (expectedSizeBytes > MAX_APK_BYTES) {
@@ -1686,7 +1686,7 @@ class ApiHandler(
             }
         }
 
-        val action = "com.mobilerun.portal.INSTALL_COMPLETE_${sessionId}"
+        val action = "com.khayom.missminutes.INSTALL_COMPLETE_${sessionId}"
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             sessionId,
@@ -1909,7 +1909,7 @@ class ApiHandler(
             // Show permission dialog to guide the user
             showInstallPermissionDialog()
             return ApiResponse.Error(
-                "Install permission denied. Please enable 'Install unknown apps' for Mobilerun Portal in Settings.",
+                "Install permission denied. Please enable 'Install unknown apps' for Miss Minutes in Settings.",
             )
         }
 

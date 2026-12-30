@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Mobilerun Portal</string>
-    <string name="accessibility_service_description">Mobilerun Portal унсурҳои экранро меёбад ва нишон медиҳад. Хидмат қабатҳои интерфейсро месанҷад, то муайян кунад, ки кадом унсурҳо ба корбар намоёнанд. Ин барои таҳлили экран ва худкор кардани амалҳо лозим аст.</string>
-    <string name="keyboard_name">Клавиатураи Mobilerun</string>
-    <string name="keyboard_on">Клавиатураи Mobilerun</string>
+    <string name="app_name">Miss Minutes</string>
+    <string name="accessibility_service_description">Miss Minutes унсурҳои экранро меёбад ва нишон медиҳад. Хидмат қабатҳои интерфейсро месанҷад, то муайян кунад, ки кадом унсурҳо ба корбар намоёнанд. Ин барои таҳлили экран ва худкор кардани амалҳо лозим аст.</string>
+    <string name="keyboard_name">Клавиатураи Miss Minutes</string>
+    <string name="keyboard_on">Клавиатураи Miss Minutes</string>
     <string name="settings_content_description">Танзимот</string>
     <string name="accessibility_service_not_enabled">Хидмати дастрасӣ хомӯш аст</string>
     <string name="enable_now">Ҳозир фаъол кардан</string>
@@ -206,7 +206,7 @@
     <string name="local_server_notification_title">Сервери маҳаллии Portal фаъол аст</string>
     <string name="local_server_notification_text">Дастрасии серверҳои HTTP ва WebSocket-ро нигоҳ медорад</string>
     <string name="permission_required_title">Иҷозат лозим аст</string>
-    <string name="install_permission_message">Барои насби барномаҳо Mobilerun Portal ба иҷозати насб аз манбаъҳои ношинос ниёз дорад.</string>
+    <string name="install_permission_message">Барои насби барномаҳо Miss Minutes ба иҷозати насб аз манбаъҳои ношинос ниёз дорад.</string>
     <string name="install_permission_steps">1. Тугмаи «Кушодани танзимот»-ро дар поён пахш кунед\n2. «Иҷозати насб аз ин манбаъ»-ро фаъол кунед\n3. Баргардед ва дубора кӯшиш кунед</string>
     <string name="open_settings">Кушодани танзимот</string>
     <string name="cancel">Бекор кардан</string>
@@ -294,9 +294,9 @@
     <string name="task_prompt_status_request_rejected">Mobilerun дархости вазифаро рад кард. Модели интихобшуда ва танзимотро санҷед.</string>
     <string name="task_prompt_status_server_error">Mobilerun ҳоло вазифаро оғоз карда наметавонад. Пас аз лаҳзае дубора кӯшиш кунед.</string>
     <string name="task_prompt_status_unexpected_response">Mobilerun посухи ғайричашмдошт дод.</string>
-    <string name="keyboard_enabled_message">Клавиатураи Mobilerun фаъол аст.</string>
-    <string name="keyboard_not_enabled_warning">Клавиатураи Mobilerun ғайрифаъол аст. Барои воридкунии матн имкониятҳои махсус истифода мешаванд.</string>
-    <string name="keyboard_enable_settings_help">Клавиатураи Mobilerun-ро фаъол кунед ва онро барои воридкунӣ интихоб намоед.</string>
+    <string name="keyboard_enabled_message">Клавиатураи Miss Minutes фаъол аст.</string>
+    <string name="keyboard_not_enabled_warning">Клавиатураи Miss Minutes ғайрифаъол аст. Барои воридкунии матн имкониятҳои махсус истифода мешаванд.</string>
+    <string name="keyboard_enable_settings_help">Клавиатураи Miss Minutes-ро фаъол кунед ва онро барои воридкунӣ интихоб намоед.</string>
     <string name="keyboard_switch_settings_help">Клавиатураи дигарро фаъол кунед ва ба он гузаред.</string>
     <string name="keyboard_switch_unavailable">Кушодани танзимоти ивазкунии клавиатура муяссар нашуд.</string>
     <string name="select_keyboard">Интихоб</string>
@@ -309,8 +309,8 @@
     <string name="update_downloading">Боргирӣ…</string>
     <string name="update_downloading_percent">Боргирӣ: %1$d%%</string>
     <string name="update_requires_reinstall">Насби дубора лозим аст</string>
-    <string name="update_signature_mismatch_message">Ин навсозӣ бо калиди дигари имзо имзо шудааст ва болои барномаи ҷорӣ насб намешавад.\n\nAPK-и нав дар ҷузвдони «Боргириҳо» ҳифз шудааст. Танзимоти барномаро кушоед, Mobilerun Portal-ро нест карда, MobilerunPortal-update.apk-ро аз ҷузвдони «Боргириҳо» насб кунед.</string>
-    <string name="update_signature_mismatch_save_failed_message">Ин навсозӣ бо калиди дигари имзо имзо шудааст ва болои барномаи ҷорӣ насб намешавад.\n\nPortal APK-и навро дар ҷузвдони «Боргириҳо» ҳифз карда натавонист. Аввал APK-и навсозиро боргирӣ кунед, сипас Mobilerun Portal-ро нест карда, APK-и боргирифтаро насб кунед.</string>
+    <string name="update_signature_mismatch_message">Ин навсозӣ бо калиди дигари имзо имзо шудааст ва болои барномаи ҷорӣ насб намешавад.\n\nAPK-и нав дар ҷузвдони «Боргириҳо» ҳифз шудааст. Танзимоти барномаро кушоед, Miss Minutes-ро нест карда, MissMinutes-update.apk-ро аз ҷузвдони «Боргириҳо» насб кунед.</string>
+    <string name="update_signature_mismatch_save_failed_message">Ин навсозӣ бо калиди дигари имзо имзо шудааст ва болои барномаи ҷорӣ насб намешавад.\n\nPortal APK-и навро дар ҷузвдони «Боргириҳо» ҳифз карда натавонист. Аввал APK-и навсозиро боргирӣ кунед, сипас Miss Minutes-ро нест карда, APK-и боргирифтаро насб кунед.</string>
     <string name="update_uninstall">Гузариш ба танзимоти барнома</string>
     <string name="update_download_apk">Боргирии APK</string>
     <string name="update_open_download_failed">Кушодани пайванди боргирии навсозӣ муяссар нашуд.</string>
@@ -319,7 +319,7 @@
     <string name="update_up_to_date">Шумо версияи охиринро доред (v%1$s)</string>
     <string name="update_check_failed">Хатои санҷиши навсозиҳо: %1$s</string>
     <string name="update_install_permission_title">Иҷозати насб лозим аст</string>
-    <string name="update_install_permission_message">Барои насби навсозиҳои APK ба Mobilerun Portal иҷозат лозим аст. «Иҷозати насб аз ин манбаъ»-ро фаъол кунед, баргардед ва дубора кӯшиш кунед.</string>
+    <string name="update_install_permission_message">Барои насби навсозиҳои APK ба Miss Minutes иҷозат лозим аст. «Иҷозати насб аз ин манбаъ»-ро фаъол кунед, баргардед ва дубора кӯшиш кунед.</string>
     <string name="update_open_install_settings">Кушодани танзимоти насб</string>
     <string name="file_access_not_granted">Дастрасӣ ба ҳамаи файлҳо иҷозат дода нашудааст. Боргузорӣ ва боргирии файлҳо кор намекунанд.</string>
     <string name="file_access_requires_android_11">Дар ин реҷаи мутобиқат барои боргузорӣ ва боргирии файлҳо Android 11 ё навтар лозим аст.</string>
@@ -474,7 +474,7 @@
     <string name="main_state_received">Ҳолати умумӣ бомуваффақият гирифта шуд!</string>
     <string name="main_file_access_settings_error">Кушодани танзимоти дастрасӣ ба файлҳо муяссар нашуд</string>
     <string name="main_keyboard_settings_error">Хатои кушодани танзимоти клавиатура</string>
-    <string name="main_enable_accessibility">Дар имконоти махсус Mobilerun Portal-ро фаъол кунед</string>
+    <string name="main_enable_accessibility">Дар имконоти махсус Miss Minutes-ро фаъол кунед</string>
     <string name="main_accessibility_settings_error">Хатои кушодани танзимоти имконоти махсус</string>
     <string name="main_response_logs">Сабтҳои ҷавобҳо</string>
     <string name="main_no_logs">Сабтҳо нестанд. Аввал маълумотро гиред.</string>
@@ -626,7 +626,7 @@
     <string name="update_package_unverified">Санҷидани бастаи APK-и боргирифташуда муяссар нашуд</string>
     <string name="update_package_mismatch">Бастаи APK-и боргирифташуда мувофиқ нест: %1$s интизор буд, %2$s гирифта шуд</string>
     <string name="settings_notification_permission_granted">Иҷозати огоҳиномаҳо дода шуд</string>
-    <string name="settings_grant_notification_access">Ба Mobilerun Portal иҷозати дастрасӣ ба огоҳиномаҳо диҳед</string>
+    <string name="settings_grant_notification_access">Ба Miss Minutes иҷозати дастрасӣ ба огоҳиномаҳо диҳед</string>
     <string name="settings_open_settings_failed">Хатои кушодани танзимот</string>
     <string name="settings_invalid_port">Порти нодуруст</string>
     <string name="main_install_success">Барнома бомуваффақият насб шуд</string>
@@ -705,7 +705,8 @@
     <string name="notification_stream_request_text">Барои иҷозати мубодилаи экран тавассути абр пахш кунед</string>
     <string name="notification_stream_channel">Мубодилаи экран</string>
     <string name="notification_stream_active">Мубодилаи экран фаъол аст</string>
-    <string name="notification_stream_text">Mobilerun Portal экрани шуморо нишон медиҳад</string>
+    <string name="notification_stream_text">Miss Minutes экрани шуморо нишон медиҳад</string>
     <string name="notification_stream_stop">Қатъи мубодила</string>
     <string name="skydive_safety_check">ChatGPT ин қадамро дубора месанҷад…</string>
+    <string name="update_personal_manual">Навсозиҳои ин нусхаи шахсӣ дастӣ насб мешаванд ва бояд ҳамон имзоро дошта бошанд.</string>
 </resources>

@@ -15,8 +15,8 @@ import com.mobilerun.portal.ui.MainActivity
 import androidx.core.net.toUri
 
 object TaskPromptNotificationManager {
-    const val ACTION_CANCEL_TASK = "com.mobilerun.portal.taskprompt.action.CANCEL_TASK"
-    const val ACTION_TASK_STATE_CHANGED = "com.mobilerun.portal.taskprompt.action.TASK_STATE_CHANGED"
+    const val ACTION_CANCEL_TASK = "com.khayom.missminutes.taskprompt.action.CANCEL_TASK"
+    const val ACTION_TASK_STATE_CHANGED = "com.khayom.missminutes.taskprompt.action.TASK_STATE_CHANGED"
     const val EXTRA_TASK_ID = "extra_task_id"
 
     private const val CHANNEL_ID = "task_prompt_channel"

@@ -231,7 +231,7 @@ internal class DeviceHands(
 
     companion object {
         val BLOCKED = setOf(
-            "com.mobilerun.portal",
+            "com.khayom.missminutes", "com.mobilerun.portal",
             "com.android.permissioncontroller", "com.google.android.permissioncontroller",
             "com.android.packageinstaller", "com.google.android.packageinstaller",
         )

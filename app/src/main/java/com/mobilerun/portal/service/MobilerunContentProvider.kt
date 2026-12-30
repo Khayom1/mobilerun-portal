@@ -613,7 +613,7 @@ private fun buildCloudTaskSettings(
 class MobilerunContentProvider : ContentProvider() {
     companion object {
         private const val TAG = "MobilerunContentProvider"
-        private const val AUTHORITY = "com.mobilerun.portal"
+        private const val AUTHORITY = "com.khayom.missminutes"
         private const val A11Y_TREE = 1
         private const val PHONE_STATE = 2
         private const val PING = 3
@@ -1117,7 +1117,7 @@ class MobilerunContentProvider : ContentProvider() {
                     val enabled = values?.getAsBoolean("enabled") ?: false
                     configManager.productionMode = enabled
                     val intent =
-                        android.content.Intent("com.mobilerun.portal.PRODUCTION_MODE_CHANGED")
+                        android.content.Intent("com.khayom.missminutes.PRODUCTION_MODE_CHANGED")
                     context!!.sendBroadcast(intent)
 
                     ApiResponse.Success("Production mode set to $enabled")

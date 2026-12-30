@@ -30,8 +30,8 @@ class KeepAliveService : Service(), ConfigManager.ConfigChangeListener {
         private const val POLL_INTERVAL_MS = 30_000L
         private const val WAKE_SETTLE_DELAY_MS = 750L
 
-        const val ACTION_RECONCILE = "com.mobilerun.portal.action.KEEP_ALIVE_RECONCILE"
-        const val ACTION_STOP = "com.mobilerun.portal.action.KEEP_ALIVE_STOP"
+        const val ACTION_RECONCILE = "com.khayom.missminutes.action.KEEP_ALIVE_RECONCILE"
+        const val ACTION_STOP = "com.khayom.missminutes.action.KEEP_ALIVE_STOP"
 
         @Volatile
         private var instance: KeepAliveService? = null

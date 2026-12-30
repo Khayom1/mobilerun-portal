@@ -14,7 +14,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.mobilerun.portal"
+        applicationId = "com.khayom.missminutes"
+        // Optional single-ABI build for the owner's ARM64 Samsung phone.
+        if (project.findProperty("personalArm64") == "true") {
+            ndk { abiFilters += "arm64-v8a" }
+        }
         minSdk = 26
         targetSdk = 34
         versionCode = (project.findProperty("versionCode") as String).toInt()
@@ -25,7 +29,7 @@ android {
 
         val updateFeedUrl =
             (project.findProperty("updateFeedUrl") as String?)
-                ?: "https://github.com/droidrun/mobilerun-portal/releases/latest/download/latest.json"
+                ?: ""
         buildConfigField(
             "String",
             "UPDATE_FEED_URL",

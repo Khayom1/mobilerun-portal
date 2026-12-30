@@ -204,7 +204,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.mobilerun.portal.chatgpt" android:host="signed-in" />
+                <data android:scheme="com.khayom.missminutes.chatgpt" android:host="signed-in" />
             </intent-filter>
         </activity>
 

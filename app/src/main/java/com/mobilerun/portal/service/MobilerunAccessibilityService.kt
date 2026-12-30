@@ -55,7 +55,7 @@ class MobilerunAccessibilityService : AccessibilityService(), ConfigManager.Conf
     companion object {
         const val TAG = "MobilerunAccessibility"
         const val ACTION_DISABLE_LOCAL_WS_SERVER =
-            "com.mobilerun.portal.action.DISABLE_LOCAL_WS_SERVER"
+            "com.khayom.missminutes.action.DISABLE_LOCAL_WS_SERVER"
         @Volatile
         private var instance: MobilerunAccessibilityService? = null
         private val connectedState = MutableLiveData(false)

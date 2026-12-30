@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Mobilerun Portal</string>
-    <string name="accessibility_service_description">Mobilerun Portal находит и подсвечивает элементы интерфейса на экране. Служба анализирует слои интерфейса, чтобы определить, какие элементы видны пользователю. Это нужно для анализа экрана и автоматизации действий.</string>
-    <string name="keyboard_name">Клавиатура Mobilerun</string>
-    <string name="keyboard_on">Клавиатура Mobilerun</string>
+    <string name="app_name">Miss Minutes</string>
+    <string name="accessibility_service_description">Miss Minutes находит и подсвечивает элементы интерфейса на экране. Служба анализирует слои интерфейса, чтобы определить, какие элементы видны пользователю. Это нужно для анализа экрана и автоматизации действий.</string>
+    <string name="keyboard_name">Клавиатура Miss Minutes</string>
+    <string name="keyboard_on">Клавиатура Miss Minutes</string>
     <string name="settings_content_description">Настройки</string>
     <string name="accessibility_service_not_enabled">Служба специальных возможностей выключена</string>
     <string name="enable_now">Включить сейчас</string>
@@ -206,7 +206,7 @@
     <string name="local_server_notification_title">Локальный сервер Portal работает</string>
     <string name="local_server_notification_text">Поддерживает доступность серверов HTTP и WebSocket</string>
     <string name="permission_required_title">Требуется разрешение</string>
-    <string name="install_permission_message">Для установки приложений Mobilerun Portal требуется разрешение на установку из неизвестных источников.</string>
+    <string name="install_permission_message">Для установки приложений Miss Minutes требуется разрешение на установку из неизвестных источников.</string>
     <string name="install_permission_steps">1. Нажмите «Открыть настройки» ниже\n2. Включите «Разрешить установку из этого источника»\n3. Вернитесь и попробуйте снова</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="cancel">Отмена</string>
@@ -294,8 +294,8 @@
     <string name="task_prompt_status_request_rejected">Mobilerun отклонил запрос задачи. Проверьте выбранную модель и настройки.</string>
     <string name="task_prompt_status_server_error">Mobilerun сейчас не может запустить задачу. Попробуйте ещё раз немного позже.</string>
     <string name="task_prompt_status_unexpected_response">Mobilerun вернул неожиданный ответ.</string>
-    <string name="keyboard_enabled_message">Клавиатура Mobilerun активна.</string>
-    <string name="keyboard_not_enabled_warning">Клавиатура Mobilerun неактивна. Для ввода текста используются специальные возможности.</string>
+    <string name="keyboard_enabled_message">Клавиатура Miss Minutes активна.</string>
+    <string name="keyboard_not_enabled_warning">Клавиатура Miss Minutes неактивна. Для ввода текста используются специальные возможности.</string>
     <string name="keyboard_enable_settings_help">Включите клавиатуру Mobilerun, затем выберите её для ввода.</string>
     <string name="keyboard_switch_settings_help">Включите другую клавиатуру, затем переключитесь на неё.</string>
     <string name="keyboard_switch_unavailable">Не удалось открыть параметры переключения клавиатуры.</string>
@@ -309,8 +309,8 @@
     <string name="update_downloading">Скачивание…</string>
     <string name="update_downloading_percent">Скачивание: %1$d%%</string>
     <string name="update_requires_reinstall">Требуется переустановка</string>
-    <string name="update_signature_mismatch_message">Это обновление подписано другим ключом и не может быть установлено поверх текущего приложения.\n\nНовый APK сохранён в папку «Загрузки». Откройте настройки приложения, удалите Mobilerun Portal, затем установите MobilerunPortal-update.apk из папки «Загрузки».</string>
-    <string name="update_signature_mismatch_save_failed_message">Это обновление подписано другим ключом и не может быть установлено поверх текущего приложения.\n\nPortal не удалось сохранить новый APK в папку «Загрузки». Сначала скачайте APK обновления, затем удалите Mobilerun Portal и установите скачанный APK.</string>
+    <string name="update_signature_mismatch_message">Это обновление подписано другим ключом и не может быть установлено поверх текущего приложения.\n\nНовый APK сохранён в папку «Загрузки». Откройте настройки приложения, удалите Miss Minutes, затем установите MissMinutes-update.apk из папки «Загрузки».</string>
+    <string name="update_signature_mismatch_save_failed_message">Это обновление подписано другим ключом и не может быть установлено поверх текущего приложения.\n\nPortal не удалось сохранить новый APK в папку «Загрузки». Сначала скачайте APK обновления, затем удалите Miss Minutes и установите скачанный APK.</string>
     <string name="update_uninstall">Перейти в настройки приложения</string>
     <string name="update_download_apk">Скачать APK</string>
     <string name="update_open_download_failed">Не удалось открыть ссылку для скачивания обновления.</string>
@@ -319,7 +319,7 @@
     <string name="update_up_to_date">У вас последняя версия (v%1$s)</string>
     <string name="update_check_failed">Ошибка проверки обновлений: %1$s</string>
     <string name="update_install_permission_title">Требуется разрешение на установку</string>
-    <string name="update_install_permission_message">Mobilerun Portal требуется разрешение для установки обновлений APK. Включите «Разрешить установку из этого источника», затем вернитесь и повторите попытку.</string>
+    <string name="update_install_permission_message">Miss Minutes требуется разрешение для установки обновлений APK. Включите «Разрешить установку из этого источника», затем вернитесь и повторите попытку.</string>
     <string name="update_open_install_settings">Открыть настройки установки</string>
     <string name="file_access_not_granted">Доступ ко всем файлам не разрешён. Загрузка и скачивание файлов не будут работать.</string>
     <string name="file_access_requires_android_11">В этом режиме совместимости для загрузки и скачивания файлов нужен Android 11 или новее.</string>
@@ -474,7 +474,7 @@
     <string name="main_state_received">Сводное состояние успешно получено!</string>
     <string name="main_file_access_settings_error">Не удалось открыть настройки доступа к файлам</string>
     <string name="main_keyboard_settings_error">Ошибка открытия настроек клавиатуры</string>
-    <string name="main_enable_accessibility">Включите Mobilerun Portal в специальных возможностях</string>
+    <string name="main_enable_accessibility">Включите Miss Minutes в специальных возможностях</string>
     <string name="main_accessibility_settings_error">Ошибка открытия настроек специальных возможностей</string>
     <string name="main_response_logs">Журналы ответов</string>
     <string name="main_no_logs">Журналов нет. Сначала получите данные.</string>
@@ -626,7 +626,7 @@
     <string name="update_package_unverified">Не удалось проверить пакет загруженного APK</string>
     <string name="update_package_mismatch">Пакет загруженного APK не совпадает: ожидался %1$s, получен %2$s</string>
     <string name="settings_notification_permission_granted">Разрешение на уведомления предоставлено</string>
-    <string name="settings_grant_notification_access">Предоставьте Mobilerun Portal доступ к уведомлениям</string>
+    <string name="settings_grant_notification_access">Предоставьте Miss Minutes доступ к уведомлениям</string>
     <string name="settings_open_settings_failed">Ошибка открытия настроек</string>
     <string name="settings_invalid_port">Недопустимый порт</string>
     <string name="main_install_success">Приложение успешно установлено</string>
@@ -705,7 +705,8 @@
     <string name="notification_stream_request_text">Нажмите, чтобы разрешить показ экрана через облако</string>
     <string name="notification_stream_channel">Показ экрана</string>
     <string name="notification_stream_active">Идёт показ экрана</string>
-    <string name="notification_stream_text">Mobilerun Portal передаёт изображение с вашего экрана</string>
+    <string name="notification_stream_text">Miss Minutes передаёт изображение с вашего экрана</string>
     <string name="notification_stream_stop">Остановить показ</string>
     <string name="skydive_safety_check">ChatGPT перепроверяет этот шаг…</string>
+    <string name="update_personal_manual">В этой личной сборке обновления устанавливаются вручную и должны иметь ту же подпись.</string>
 </resources>
