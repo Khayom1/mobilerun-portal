@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tajik_tts_title">Offline Tajik voice (experimental)</string>
+    <string name="tajik_tts_disclosure">Optional 109 MiB download over unmetered Wi-Fi. Meta MMS-TTS Tajik (converted to ONNX by Will Wade), CC BY-NC 4.0, for personal noncommercial use only. No text is sent to a speech provider. The voice remains off unless this phone passes a speed test and you choose Enable. First audio must be ready within 2.2 seconds; later chunks must be ready within 1.2 seconds at faster-than-real-time speed. The model can use substantial memory. No download happens unless you press Download and test.</string>
+    <string name="tajik_tts_test">Download and test</string>
+    <string name="tajik_tts_enabled">Tajik voice is enabled after a previous speed test.</string>
+    <string name="tajik_tts_disabled">Tajik voice is disabled.</string>
+    <string name="tajik_tts_disable">Disable voice</string>
+    <string name="tajik_tts_preparing">Preparing the verified voice model. Keep this screen open.</string>
+    <string name="tajik_tts_measuring">Testing synthesis speed on this phone…</string>
+    <string name="tajik_tts_result">First audio: %1$d ms including model load. First synthesis: %2$d ms. Second synthesis: %3$d ms.</string>
+    <string name="tajik_tts_pass">Speed test passed</string>
+    <string name="tajik_tts_pass_note">Enable only if the Tajik sample sounded clear. It will turn off if actual replies become slow.</string>
+    <string name="tajik_tts_slow">Too slow for conversation</string>
+    <string name="tajik_tts_slow_note">The model remains off. Existing voices are unchanged.</string>
+    <string name="tajik_tts_enable">Enable</string>
+    <string name="tajik_tts_close">Close</string>
+    <string name="tajik_tts_failed">The download or voice test failed. Check unmetered Wi-Fi and available storage, then try again. The voice remains off.</string>
+    <string name="tajik_tts_unavailable">The voice requires a compatible 64-bit ARM phone and no other voice test in progress.</string>
+</resources>

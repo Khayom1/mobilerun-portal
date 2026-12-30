@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_local_command_hint">Ҳангоми суҳбат клавиатураро кушоед ва нависед: «режими дарсро фаъол кун». Бо диктанти офлайнии тоҷикӣ ҳам мешавад. Овози суҳбати одӣ режимро иваз намекунад.</string>
+    <string name="mode_saved_verified">Режим сабт шуд: %1$s</string>
+    <string name="mode_delete_active_first">Пеш аз нест кардан ин режимро қатъ кунед.</string>
+    <string name="mode_command_not_found">Режим дақиқ муайян нашуд. Ном ё калимаи калидиро дар «Режимҳо» санҷед. Фармон фиристода нашуд.</string>
+    <string name="mode_switch_stop">Қатъ кардани суҳбат барои иваз кардани режим</string>
+    <string name="mode_switch_wait">Суҳбати ҷорӣ қатъ шуда истодааст…</string>
+    <string name="mode_switch_hint">Барои фаъол кардани «%1$s» аввал суҳбати ҷориро қатъ кунед. Контексти маҳаллии он пок мешавад. Сипас суҳбати навро тасдиқ кунед.</string>
+    <string name="mode_switch_ready">Суҳбати пешина қатъ шуд. Барои аз нав иҷозат додан ба намоиши экран «Идома»-ро зер кунед.</string>
+</resources>

@@ -71,7 +71,12 @@ internal class Annotations(context: Context) : View(context) {
         add(Mark.Stroke(Box(left, top, right, bottom).grow(width / 2), points, width / 2, path, paint, edge))
     }
 
-    /** Writes [text] with its top-left near (x, y). A note over an earlier one replaces it. */
+    /** Removes only text captions. Model drawings remain visible. */
+    fun clearNotes() {
+        if (marks.removeAll { it is Mark.Note }) invalidate()
+    }
+
+    /** Writes [text] with its top-left near (x, y), replacing the single preceding caption. */
     fun note(text: String, x: Float, y: Float, color: Int, size: Float) {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size.coerceIn(14 * density, 30 * density)
@@ -93,7 +98,7 @@ internal class Annotations(context: Context) : View(context) {
         val left = (x - padX).coerceIn(margin, max(margin, width - w - margin))
         val top = (y - padY).coerceIn(reservedTop + margin, max(reservedTop + margin, height - h - margin))
         val box = Box(left, top, left + w, top + h)
-        marks.removeAll { it is Mark.Note && (it.text == text || Geometry.overlap(it.box, box) >= 0.4f) }
+        marks.removeAll { it is Mark.Note }
         add(Mark.Note(box, text, layout))
     }
 

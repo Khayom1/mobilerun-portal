@@ -21,6 +21,10 @@ import com.google.mediapipe.tasks.audio.texttospeech.TextToSpeechOptions
 import com.google.mediapipe.tasks.audio.texttospeech.TtsStream
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
+import com.mobilerun.portal.speech.tts.TajikReplyVoice
+import com.mobilerun.portal.speech.tts.TajikSpeed
+import com.mobilerun.portal.speech.tts.TajikText
+import com.mobilerun.portal.speech.tts.TajikVoiceAssets
 import java.io.File
 import java.util.Locale
 import java.util.UUID
@@ -35,9 +39,15 @@ import android.speech.tts.TextToSpeech as SystemTts
  * microphone can rest meanwhile and ChatGPT doesn't hear itself.
  */
 @RequiresApi(Build.VERSION_CODES.R)
-internal class SkydiveVoice(context: Context, private val speaking: (Boolean) -> Unit) {
+internal class SkydiveVoice(
+    context: Context,
+    private val speaking: (Boolean) -> Unit,
+    private val captionFinished: (Long) -> Unit,
+    private val recordingAccepts: () -> Boolean = { false },
+    private val recordReply: (FloatArray, Int, Long) -> Unit = { _, _, _ -> },
+) {
     private val app = context.applicationContext
-    private val replies = SpokenReplies()
+    private val replies = SpokenReplies(discarded = captionFinished)
     private val lock = Object()
     private val audio = app.getSystemService(AudioManager::class.java)
     // Played as call audio, like ChatGPT's own voice: same route and volume, set by the volume keys.
@@ -53,6 +63,7 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
     @Volatile private var track: AudioTrack? = null
     @Volatile private var system: SystemTts? = null
     private var phonon: TextToSpeech? = null
+    private var tajik: TajikReplyVoice? = null
     private var phononFailed = false
     private var systemFailed = false
 
@@ -60,9 +71,10 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
         thread(name = "SkydiveVoice", isDaemon = true) { run() }
     }
 
-    fun say(text: String) {
-        if (closed || !replies.offer(text, System.nanoTime())) return
+    fun say(text: String, replyId: Long): Boolean {
+        if (closed || !replies.offer(text, System.nanoTime(), replyId)) return false
         synchronized(lock) { lock.notifyAll() }
+        return true
     }
 
     /** ChatGPT moved on to a new request: stop the reply being read and drop the ones waiting. */
@@ -94,7 +106,7 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
                 speaking(true)
                 audio?.requestAudioFocus(focus)
                 while (!closed) {
-                    speak(reply)
+                    try { speak(reply) } finally { reply.captionId?.let(captionFinished) }
                     // A short pause lets the room go quiet before the microphone listens again.
                     reply = replies.next() ?: run { Thread.sleep(TAIL_MS); replies.next() } ?: break
                 }
@@ -105,6 +117,7 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
         } finally {
             runCatching { phonon?.close() }
             phonon = null
+            releaseTajik()
             system?.let { runCatching { it.stop(); it.shutdown() } }
             system = null
             runCatching { audio?.abandonAudioFocusRequest(focus) }
@@ -131,7 +144,9 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
         val language = reading.language
         val words = reading.phonon
         // Phonon only speaks English; anything else goes to the system voice.
-        if (p != null && words != null) {
+        if (language?.language in listOf("tg", "tgk")) {
+            if (!speakTajik(text, turn) && live(turn)) speakSystem(text, language, turn)
+        } else if (p != null && words != null) {
             val ok = runCatching { speakPhonon(p, words, turn) }
                 .onFailure { if (live(turn)) Log.w(TAG, "Phonon failed: ${it.message}") }
                 .isSuccess
@@ -183,8 +198,14 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
                     it.play()
                     Log.d(TAG, "First audio after ${SystemClock.elapsedRealtime() - started} ms")
                 }
-                t.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
-                frames += samples.size
+                val firstNs = if (recordingAccepts()) queuedStartNs(t, frames) else 0L
+                val written = t.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
+                if (written > 0) {
+                    if (firstNs != 0L && live(turn) && recordingAccepts()) {
+                        runCatching { recordReply(if (written == samples.size) samples else samples.copyOf(written), t.sampleRate, firstNs) }
+                    }
+                    frames += written
+                }
             }
             out?.let { t ->
                 drain(t, frames, turn)
@@ -201,6 +222,79 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
                 it.release()
             }
         }
+    }
+
+    /** Only an opt-in, speed-verified Tajik model; no model loading for other replies. */
+    private fun speakTajik(text: String, turn: Int): Boolean {
+        if (!TajikVoiceAssets.enabled(app) || !TajikVoiceAssets.ready(app) || !TajikVoiceAssets.supported()) {
+            releaseTajik()
+            return false
+        }
+        val chunks = TajikText.chunks(text) ?: return false
+        val started = SystemClock.elapsedRealtime()
+        var wasCold = false
+        var out: AudioTrack? = null
+        var frames = 0L
+        try {
+            val engine = tajik ?: TajikReplyVoice.open(app).also {
+                tajik = it
+                wasCold = true
+            }
+            for (chunk in chunks) {
+                if (!live(turn)) break
+                val spoken = engine.generate(chunk)
+                if (!live(turn)) break
+                // The initial phone benchmark is not a permanent guarantee. Fail closed if
+                // real conversation, thermal throttling, or competing work makes it too slow.
+                if (!spoken.fast || (wasCold && !TajikSpeed.cold(SystemClock.elapsedRealtime() - started))) {
+                    disableTajik()
+                    break
+                }
+                wasCold = false
+                val samples = spoken.audio.samples
+                val t = out ?: newTrack(spoken.audio.sampleRate).also {
+                    out = it
+                    track = it
+                    it.play()
+                }
+                var offset = 0
+                while (live(turn) && offset < samples.size) {
+                    val firstNs = if (recordingAccepts()) queuedStartNs(t, frames) else 0L
+                    val n = t.write(samples, offset, samples.size - offset, AudioTrack.WRITE_NON_BLOCKING)
+                    if (n < 0) throw IllegalStateException("Audio output")
+                    if (n == 0) Thread.sleep(10L) else {
+                        if (firstNs != 0L && live(turn) && recordingAccepts()) {
+                            runCatching { recordReply(samples.copyOfRange(offset, offset + n), t.sampleRate, firstNs) }
+                        }
+                        frames += n
+                        offset += n
+                    }
+                }
+            }
+            out?.let { drain(it, frames, turn) }
+        } catch (_: Exception) {
+            disableTajik()
+        } catch (_: LinkageError) {
+            disableTajik()
+        } finally {
+            out?.let {
+                track = null
+                if (!live(turn)) runCatching { it.pause(); it.flush() }
+                runCatching { it.stop() }
+                it.release()
+            }
+        }
+        return frames > 0
+    }
+
+    private fun disableTajik() {
+        TajikVoiceAssets.enable(app, false)
+        releaseTajik()
+    }
+
+    private fun releaseTajik() {
+        runCatching { tajik?.close() }
+        tajik = null
     }
 
     private fun newTrack(rate: Int): AudioTrack {
@@ -223,6 +317,12 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
     }
 
     /** Waits until everything written has been heard, or the reply is cut. */
+    /** Approximate onset of the next queued PCM block using the live playout cursor. */
+    private fun queuedStartNs(t: AudioTrack, writtenFrames: Long): Long {
+        val queued = (writtenFrames - (t.playbackHeadPosition.toLong() and 0xffffffffL)).coerceAtLeast(0L)
+        return System.nanoTime() + queued * 1_000_000_000L / t.sampleRate
+    }
+
     private fun drain(t: AudioTrack, frames: Long, turn: Int) {
         val deadline = SystemClock.elapsedRealtime() + frames * 1000 / t.sampleRate + 1_000
         while (live(turn) && t.playbackHeadPosition.toLong() < frames && SystemClock.elapsedRealtime() < deadline) {
@@ -233,10 +333,38 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
     private fun speakSystem(text: String, language: Locale?, turn: Int) {
         if (systemFailed) return
         val tts = system ?: openSystem() ?: return
-        useLanguage(tts, language)
+        if (!useLanguage(tts, language)) return
         val done = CountDownLatch(1)
+        var rate = 0
+        var format = 0
+        var channels = 0
+        var nextNs = 0L
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
+            @Synchronized override fun onBeginSynthesis(utteranceId: String?, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) {
+                rate = sampleRateInHz; format = audioFormat; channels = channelCount
+                nextNs = 0L
+            }
+            @Synchronized override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
+                if (!live(turn) || !recordingAccepts() || rate !in 8000..96000 || channels !in 1..2 ||
+                    format != AudioFormat.ENCODING_PCM_16BIT || audio == null || audio.isEmpty() || audio.size > 262144) {
+                    nextNs = 0L
+                    return
+                }
+                runCatching {
+                    val pcm = java.nio.ByteBuffer.wrap(audio).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    val count = audio.size / (2 * channels)
+                    if (count <= 0) return@runCatching
+                    val floats = FloatArray(count) {
+                        var sum = 0
+                        repeat(channels) { sum += pcm.short.toInt() }
+                        sum / (32768f * channels)
+                    }
+                    val first = if (nextNs == 0L) System.nanoTime() else nextNs
+                    nextNs = first + count.toLong() * 1_000_000_000L / rate
+                    recordReply(floats, rate, first)
+                }
+            }
             override fun onDone(utteranceId: String?) = done.countDown()
             override fun onStop(utteranceId: String?, interrupted: Boolean) = done.countDown()
             override fun onError(utteranceId: String?, errorCode: Int) = done.countDown()
@@ -265,13 +393,22 @@ internal class SkydiveVoice(context: Context, private val speaking: (Boolean) ->
         else runCatching { Transliterator.getInstance("Any-Latin; Latin-ASCII").transliterate(text) }.getOrNull()
 
     /** Reads in the reply's language when the engine has it, else in the engine's default voice. */
-    private fun useLanguage(tts: SystemTts, language: Locale?) {
+    private fun useLanguage(tts: SystemTts, language: Locale?): Boolean {
+        // Never pass Tajik into a Russian or default voice pretending it is Tajik.
+        // Exact, already installed offline Tajik voices are allowed.
+        if (language?.language in listOf("tg", "tgk")) {
+            val local = tts.voices.orEmpty().filter {
+                it.locale.language in listOf("tg", "tgk") && !it.isNetworkConnectionRequired
+            }.maxByOrNull { it.quality } ?: return false
+            return tts.setVoice(local) == SystemTts.SUCCESS
+        }
         if (language != null && tts.isLanguageAvailable(language) >= SystemTts.LANG_AVAILABLE) {
             tts.setLanguage(language)
             Log.d(TAG, "System voice in ${language.toLanguageTag()}")
         } else {
             tts.defaultVoice?.let { tts.voice = it }
         }
+        return true
     }
 
     private fun openSystem(): SystemTts? {

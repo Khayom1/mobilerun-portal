@@ -16,7 +16,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/skydive_effort_title"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
+            android:textAppearance="?attr/textAppearanceSubtitle2"
+            android:accessibilityHeading="true" />
 
         <RadioGroup
             android:id="@+id/effortGroup"
@@ -27,19 +28,22 @@
                 android:id="@+id/effortLow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/skydive_effort_low" />
+                android:text="@string/skydive_effort_low"
+                android:minHeight="48dp" />
 
             <RadioButton
                 android:id="@+id/effortMedium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/skydive_effort_medium" />
+                android:text="@string/skydive_effort_medium"
+                android:minHeight="48dp" />
 
             <RadioButton
                 android:id="@+id/effortHigh"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/skydive_effort_high" />
+                android:text="@string/skydive_effort_high"
+                android:minHeight="48dp" />
         </RadioGroup>
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -47,14 +51,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/skydive_speak_replies" />
+            android:text="@string/skydive_speak_replies"
+            android:minHeight="48dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/skydive_speaking_title"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
+            android:textAppearance="?attr/textAppearanceSubtitle2"
+            android:accessibilityHeading="true" />
 
         <RadioGroup
             android:id="@+id/speakingGroup"
@@ -65,13 +71,15 @@
                 android:id="@+id/speakingPause"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/skydive_speaking_pause" />
+                android:text="@string/skydive_speaking_pause"
+                android:minHeight="48dp" />
 
             <RadioButton
                 android:id="@+id/speakingListen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/skydive_speaking_listen" />
+                android:text="@string/skydive_speaking_listen"
+                android:minHeight="48dp" />
         </RadioGroup>
 
         <TextView
@@ -81,5 +89,14 @@
             android:text="@string/skydive_speaking_hint"
             android:textAppearance="?attr/textAppearanceBody2"
             android:textColor="?android:attr/textColorSecondary" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tajikVoiceSetup"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/tajik_tts_title"
+            android:textAllCaps="false" />
     </LinearLayout>
 </ScrollView>

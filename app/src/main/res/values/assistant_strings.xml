@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_assistant_entry_title">Miss Minutes</string>
+    <string name="settings_assistant_entry_description">Default assistant and voice activation</string>
+    <string name="assistant_name">Miss Minutes</string>
+    <string name="assistant_back">Back</string>
+    <string name="assistant_role_held">Miss Minutes is your default digital assistant. Use your phone’s assistant shortcut to open it.</string>
+    <string name="assistant_role_hint">Only you can select the default assistant. On Samsung: Settings → Apps → Choose default apps → Digital assistant app. Look for Miss Minutes or Mobilerun Portal.</string>
+    <string name="assistant_role_choose">Choose default assistant</string>
+    <string name="assistant_role_manage">Change default assistant</string>
+    <string name="assistant_system_settings">Open Android settings</string>
+    <string name="assistant_wake_title">Call by name</string>
+    <string name="assistant_wake_hint">Tap Listen and say “Miss Minutes”, «мисс минутка» or «мисс минут». Automatic mode tries both offline language packs on Android 14+. Use English or Russian separately if your phone does not support switching. Listening stays on this phone for up to 45 seconds, only on this screen, and stops when you leave or lock the phone.</string>
+    <string name="assistant_phrase_language">Spoken phrase language</string>
+    <string name="assistant_english">English</string>
+    <string name="assistant_russian">Русский</string>
+    <string name="assistant_listen">Listen for name</string>
+    <string name="assistant_stop">Stop listening</string>
+    <string name="assistant_manual">Open without wake phrase</string>
+    <string name="assistant_idle">Wake listening is off.</string>
+    <string name="assistant_no_engine">On-device recognition is unavailable. Open the assistant with the button or the system shortcut. No online recognizer is used.</string>
+    <string name="assistant_no_language">This speech language is not installed or supported offline. Choose another language, or install an offline speech pack in Android settings.</string>
+    <string name="assistant_tap_listen">Microphone access granted. Tap Listen when ready.</string>
+    <string name="assistant_mic_denied">Microphone access is off. Allow it in Android app permissions, or open the assistant without a wake phrase.</string>
+    <string name="assistant_waiting">Preparing on-device listening…</string>
+    <string name="assistant_listening">Listening on this phone. Say the name now.</string>
+    <string name="assistant_expired">Listening ended. Microphone off.</string>
+    <string name="assistant_recognizer_error">Listening stopped. Check microphone privacy and offline speech settings, or open the assistant manually.</string>
+    <string name="assistant_continue">Continue to Skydive</string>
+    <string name="assistant_launch_disclosure">Open a Skydive session? Unlike wake-phrase detection, Skydive shares your screen and microphone with ChatGPT over the internet. Continue to review the system permissions, or cancel without starting a session.</string>
+    <string name="assistant_cancel">Cancel</string>
+    <string name="assistant_auto">Automatic (if supported)</string>
+    <string name="assistant_auto_checking">Checking the two offline speech packs…</string>
+    <string name="assistant_auto_unavailable">Automatic switching could not be confirmed. Listening stopped. Choose English or Russian and tap Listen; automatic mode needs both offline packs and a compatible recognizer.</string>
+</resources>

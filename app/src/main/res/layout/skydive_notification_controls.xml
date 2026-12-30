@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView
+        android:id="@+id/notification_control_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+        <ImageView
+            android:id="@+id/notification_control_mic"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/skydive_mute"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_notify_mic" />
+        <ImageView
+            android:id="@+id/notification_control_keyboard"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/skydive_type"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_notify_keyboard" />
+        <ImageView
+            android:id="@+id/notification_control_record"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/skydive_record_start"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_notify_record" />
+        <ImageView
+            android:id="@+id/notification_control_stop"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/skydive_stop"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_notify_stop" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,5 +1,6 @@
 package com.mobilerun.portal.service
 
+import com.mobilerun.portal.ui.portalText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,7 +25,7 @@ class LocalServerForegroundService : Service() {
         private const val TAG = "LocalServerFgService"
         private const val CHANNEL_ID = "local_server_channel"
         private const val NOTIFICATION_ID = 3003
-        private const val ACTION_STOP = "com.mobilerun.portal.action.LOCAL_SERVER_FOREGROUND_STOP"
+        private const val ACTION_STOP = "com.khayom.missminutes.action.LOCAL_SERVER_FOREGROUND_STOP"
 
         // Main thread only.
         private var requested = false
@@ -73,8 +74,8 @@ class LocalServerForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.local_server_notification_title))
-            .setContentText(getString(R.string.local_server_notification_text))
+            .setContentTitle(portalText(R.string.local_server_notification_title))
+            .setContentText(portalText(R.string.local_server_notification_text))
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(openIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -85,7 +86,7 @@ class LocalServerForegroundService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.local_server_notification_channel),
+            portalText(R.string.local_server_notification_channel),
             NotificationManager.IMPORTANCE_LOW,
         )
         getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)

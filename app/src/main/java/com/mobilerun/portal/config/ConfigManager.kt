@@ -18,7 +18,7 @@ internal data class ReverseJoinHttp402Snapshot(
 )
 
 /**
- * Centralized configuration manager for Mobilerun Portal
+ * Centralized configuration manager for Miss Minutes
  * Handles SharedPreferences operations and provides a clean API for configuration management
  */
 class ConfigManager private constructor(private val context: Context) {

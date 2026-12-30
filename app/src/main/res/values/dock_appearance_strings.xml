@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_appearance_title">Control bar</string>
+    <string name="dock_appearance_compact">Compact</string>
+    <string name="dock_appearance_standard">Standard</string>
+    <string name="dock_appearance_large">Large</string>
+    <string name="dock_appearance_size">Size: %1$s</string>
+    <string name="dock_appearance_opacity">Opacity: %1$d%%</string>
+    <string name="dock_appearance_percent">%1$d%%</string>
+    <string name="dock_appearance_defaults">Restore defaults</string>
+</resources>

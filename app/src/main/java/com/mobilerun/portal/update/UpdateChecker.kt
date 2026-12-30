@@ -55,7 +55,7 @@ sealed class InstallResult {
 
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
-    private const val EXPECTED_PACKAGE_NAME = "com.mobilerun.portal"
+    private const val EXPECTED_PACKAGE_NAME = "com.khayom.missminutes"
     private const val PREFS_NAME = "portal_update"
     private const val KEY_LAST_CHECK_MS = "last_check_ms"
     private const val KEY_CACHED_VERSION = "cached_version"
@@ -95,6 +95,10 @@ object UpdateChecker {
         context: Context,
         callback: (UpdateCheckResult) -> Unit,
     ) {
+        if (BuildConfig.UPDATE_FEED_URL.isBlank()) {
+            callback(UpdateCheckResult.UpToDate) // Personal fork: no automatic upstream APK checks.
+            return
+        }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val cached = getCachedUpdate(context)
@@ -113,6 +117,10 @@ object UpdateChecker {
         context: Context,
         callback: (UpdateCheckResult) -> Unit,
     ) {
+        if (BuildConfig.UPDATE_FEED_URL.isBlank()) {
+            callback(UpdateCheckResult.Failed(context.getString(R.string.update_personal_manual)))
+            return
+        }
         val request = Request.Builder()
             .url(BuildConfig.UPDATE_FEED_URL)
             .header("Accept", "application/json")
@@ -400,7 +408,7 @@ object UpdateChecker {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val resolver = context.contentResolver
                 val values = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, "MobilerunPortal-update.apk")
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, "MissMinutes-update.apk")
                     put(MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive")
                     put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -425,7 +433,7 @@ object UpdateChecker {
                 val downloadsDir =
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 downloadsDir.mkdirs()
-                val output = File(downloadsDir, "MobilerunPortal-update.apk")
+                val output = File(downloadsDir, "MissMinutes-update.apk")
                 cacheFile.copyTo(output, overwrite = true)
                 Uri.fromFile(output)
             }

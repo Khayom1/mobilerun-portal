@@ -75,6 +75,24 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var skydiveCard: SkydiveCard
+    private val toolsBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = leaveDeviceTools()
+    }
+
+    private fun showDeviceTools(show: Boolean) {
+        val open = show && !ConfigManager.getInstance(this).productionMode
+        toolsBack.isEnabled = open
+        binding.homeToolsPanel.visibility = if (open) View.VISIBLE else View.GONE
+        binding.homeStandardFront.visibility = if (open) View.GONE else View.VISIBLE
+        binding.homeMasthead.visibility = if (open) View.GONE else View.VISIBLE
+        binding.homeScroll.scrollTo(0, 0)
+        if (open) PanelNavigation.arrive(binding.homeToolsPanel)
+    }
+
+    private fun leaveDeviceTools() {
+        showDeviceTools(false)
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
 
     private var responseText: String = ""
 
@@ -157,9 +175,26 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppLanguage.applyDefault()
+        AppLanguage.migrateLegacyChoice()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.homeModes.setOnClickListener {
+            startActivity(Intent(this, com.mobilerun.portal.modes.AssistantModesActivity::class.java))
+        }
+        binding.homeModes.setOnLongClickListener {
+            startActivity(com.mobilerun.portal.modes.AssistantModesActivity.newModeIntent(this))
+            true
+        }
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(
+            binding.homeModes,
+            androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+            getString(R.string.mode_new),
+        ) { _, _ -> binding.homeModes.performLongClick() }
+        binding.homeToolsBack.setOnClickListener { leaveDeviceTools() }
+        onBackPressedDispatcher.addCallback(this, toolsBack)
+        showDeviceTools(savedInstanceState?.getBoolean("deviceTools") == true ||
+            (savedInstanceState == null && intent.action == SettingsActivity.ACTION_DEVICE_TOOLS))
+        if (savedInstanceState == null && !toolsBack.isEnabled) PanelNavigation.arrive(binding.homeMasthead)
 
         // Register ConfigChangeListener
         ConfigManager.getInstance(this).addListener(this)
@@ -355,6 +390,11 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
         registerTaskPromptStateReceiver()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("deviceTools", toolsBack.isEnabled)
+    }
+
     override fun onResume() {
         super.onResume()
         isTaskPromptVisible = true
@@ -395,6 +435,8 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
 
     private fun updateProductionModeUI() {
         val configManager = ConfigManager.getInstance(this)
+        if (configManager.productionMode && toolsBack.isEnabled) showDeviceTools(false)
+        binding.settingsButton.visibility = if (configManager.productionMode) View.GONE else View.VISIBLE
         if (configManager.productionMode) {
             binding.layoutStandardUi.visibility = View.GONE
             binding.layoutProductionMode.visibility = View.VISIBLE
@@ -2028,7 +2070,7 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
         val isAccessibilityEnabled = isAccessibilityServiceEnabled()
         val oneDp = (resources.displayMetrics.density + 0.5f).toInt()
 
-        // Keep keyboard switching accessible from the main screen whenever the app is
+        // Keep keyboard switching accessible in Device tools whenever the app is
         // functional via accessibility or Mobilerun Keyboard is currently selected.
         if (isAccessibilityEnabled || isKeyboardSelected) {
             val bannerBackgroundColor = ContextCompat.getColor(
@@ -2316,6 +2358,7 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        showDeviceTools(intent.action == SettingsActivity.ACTION_DEVICE_TOOLS)
     }
 
     private fun sanitizeToken(value: String?): String {

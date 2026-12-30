@@ -105,8 +105,8 @@ class UpdateInstallReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_INSTALL_STATUS = "com.mobilerun.portal.action.UPDATE_INSTALL_STATUS"
-        const val ACTION_SIGNATURE_CONFLICT = "com.mobilerun.portal.action.UPDATE_SIGNATURE_CONFLICT"
+        const val ACTION_INSTALL_STATUS = "com.khayom.missminutes.action.UPDATE_INSTALL_STATUS"
+        const val ACTION_SIGNATURE_CONFLICT = "com.khayom.missminutes.action.UPDATE_SIGNATURE_CONFLICT"
         const val EXTRA_APK_SAVED_TO_DOWNLOADS = "extra_apk_saved_to_downloads"
         const val EXTRA_APK_URL = "extra_apk_url"
         const val EXTRA_IS_PORTAL_UPDATE = "extra_is_portal_update"

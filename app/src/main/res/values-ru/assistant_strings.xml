@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_assistant_entry_title">Мисс Минутка</string>
+    <string name="settings_assistant_entry_description">Помощник по умолчанию и голосовой вызов</string>
+    <string name="assistant_name">Мисс Минутка</string>
+    <string name="assistant_back">Назад</string>
+    <string name="assistant_role_held">Мисс Минутка выбрана помощником по умолчанию. Её можно вызвать системным жестом или кнопкой помощника.</string>
+    <string name="assistant_role_hint">Выберите помощника в Android. На Samsung: Настройки → Приложения → Выбор приложений по умолчанию → Цифровой помощник. В списке найдите Мисс Минутку или Mobilerun Portal.</string>
+    <string name="assistant_role_choose">Выбрать помощника</string>
+    <string name="assistant_role_manage">Сменить помощника</string>
+    <string name="assistant_system_settings">Открыть настройки Android</string>
+    <string name="assistant_wake_title">Голосовой вызов</string>
+    <string name="assistant_wake_hint">Нажмите «Слушать» и скажите «Miss Minutes», «мисс минутка» или «мисс минут». Автовыбор пробует оба офлайн-пакета на Android 14+. Если телефон не поддерживает переключение, выберите английский или русский. Прослушивание идёт на телефоне до 45 секунд, только на этом экране, и прекращается при выходе или блокировке.</string>
+    <string name="assistant_phrase_language">Язык фразы</string>
+    <string name="assistant_english">English</string>
+    <string name="assistant_russian">Русский</string>
+    <string name="assistant_listen">Слушать</string>
+    <string name="assistant_stop">Остановить</string>
+    <string name="assistant_manual">Открыть без голосового вызова</string>
+    <string name="assistant_idle">Прослушивание имени выключено.</string>
+    <string name="assistant_no_engine">Локальное распознавание недоступно. Используйте кнопку ниже или системный жест. Распознавание через интернет не используется.</string>
+    <string name="assistant_no_language">Для этого языка нет локальной модели. Выберите другой язык или установите офлайн-пакет распознавания в настройках Android.</string>
+    <string name="assistant_tap_listen">Доступ к микрофону разрешён. Нажмите «Слушать», когда будете готовы.</string>
+    <string name="assistant_mic_denied">Нет доступа к микрофону. Разрешите его в настройках приложения Android или откройте помощника кнопкой.</string>
+    <string name="assistant_waiting">Подготовка локального распознавания…</string>
+    <string name="assistant_listening">Слушаю на устройстве. Произнесите имя.</string>
+    <string name="assistant_expired">Прослушивание завершено. Микрофон выключен.</string>
+    <string name="assistant_recognizer_error">Прослушивание остановлено. Проверьте доступ к микрофону и настройки локальной речи или откройте помощника кнопкой.</string>
+    <string name="assistant_continue">Продолжить в Skydive</string>
+    <string name="assistant_launch_disclosure">Начать сеанс Skydive? В отличие от локального распознавания фразы, Skydive передаёт изображение экрана и звук микрофона в ChatGPT через интернет. Нажмите «Продолжить», чтобы перейти к системному запросу, или отмените запуск.</string>
+    <string name="assistant_cancel">Отмена</string>
+    <string name="assistant_auto">Автоматически (если поддерживается)</string>
+    <string name="assistant_auto_checking">Проверка двух офлайн-пакетов речи…</string>
+    <string name="assistant_auto_unavailable">Не удалось подтвердить автоматическое переключение. Прослушивание остановлено. Выберите английский или русский и нажмите «Слушать». Для автовыбора нужны оба офлайн-пакета и совместимый распознаватель.</string>
+</resources>

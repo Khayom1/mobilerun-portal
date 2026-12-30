@@ -74,8 +74,11 @@ class SkydiveSessionTest {
         override fun stroke(points: FloatArray, color: Int, width: Float) {
             actions += "stroke ${points.size / 2}"
         }
-        override fun note(text: String, x: Float, y: Float, color: Int, size: Float) {
+        val visualReplyIds = mutableListOf<Long>()
+        val spokenReplyIds = mutableListOf<Long>()
+        override fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long) {
             actions += "note $text"
+            visualReplyIds += replyId
         }
         override fun erase(points: FloatArray, width: Float) {
             actions += "erase"
@@ -83,8 +86,12 @@ class SkydiveSessionTest {
         override fun clearInk() {
             actions += "clear"
         }
-        override fun banner(text: String) {
+        override fun safetyCheckBanner() {
+            actions += "safety banner"
+        }
+        override fun banner(text: String, replyId: Long) {
             actions += "banner $text"
+            visualReplyIds += replyId
         }
         var interrupts = 0
         override fun interrupted() {
@@ -113,8 +120,9 @@ class SkydiveSessionTest {
         }
         var frames = 0
         val replies = mutableListOf<String>()
-        override fun reply(text: String) {
+        override fun reply(text: String, replyId: Long) {
             replies += text
+            spokenReplyIds += replyId
         }
 
         /** Each new answer: how many replies came before it, and whether it followed typing. */
@@ -543,6 +551,8 @@ class SkydiveSessionTest {
         rig.ready(10L to """{"type":"computer.label","text":"Which one?"}""", 10L to note, 10L to note)
         rig.receive("""{"type":"computer.label.updated","label":{"text":"Opening Settings"}}""")
         assertEquals(listOf("Which one?", "391", "Opening Settings"), rig.replies)
+        assertEquals(listOf(1L, 2L, 3L), rig.visualReplyIds)
+        assertEquals(rig.visualReplyIds, rig.spokenReplyIds)
         assertTrue(rig.answers.isEmpty())
     }
 
@@ -600,7 +610,7 @@ class SkydiveSessionTest {
         rig.start()
         rig.receive("""{"type":"computer.safety.started","check_id":"s1"}""")
         rig.receive("""{"type":"computer.label.updated","label":{"text":"Hidden while checking"}}""")
-        assertTrue("banner ${SkydiveSession.SAFETY_BANNER}" in rig.actions)
+        assertTrue("safety banner" in rig.actions)
         assertTrue(rig.replies.isEmpty())
     }
 
@@ -636,6 +646,116 @@ class SkydiveSessionTest {
         rig.receive(JSONObject().put("type", "input.accepted").put("delivery", "inference_transport")
             .put("client_event_id", text.getString("event_id")).put("submission_id", text.getString("submission_id")).toString())
         assertEquals(1, rig.activations)
+    }
+
+    @Test
+    fun voiceModeInstructionPrecedesActivationAndIsSentExactlyOnce() {
+        val rig = Rig()
+        rig.session.start("Selected mode: Study")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        val initial = rig.sent.single()
+        assertEquals("input.text.append", initial.getString("type"))
+        assertEquals("Selected mode: Study", initial.getString("text"))
+        assertEquals(0, rig.activations)
+        rig.receive("""{"type":"input.accepted","client_event_id":"wrong"}""")
+        assertEquals(0, rig.activations)
+        rig.picture(1L)
+        rig.ready(1L to move(1, 1))
+        assertEquals(listOf("skipped"), rig.results())
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", initial.getString("event_id"))
+            .put("submission_id", initial.getString("submission_id")).toString())
+        assertEquals(1, rig.activations)
+        rig.session.stop()
+        assertTrue(rig.session.closed)
+        assertFalse(rig.session.say("old mode"))
+        val next = Rig()
+        next.start()
+        assertEquals(1, next.activations)
+        assertTrue(next.sent.none { it.optString("type") == "input.text.append" })
+    }
+
+    @Test
+    fun mismatchedSessionDoesNotReceiveModeInstruction() {
+        val rig = Rig()
+        rig.session.start("Private mode")
+        rig.receive("""{"type":"session.created","session":{"id":"other"}}""")
+        assertTrue(rig.session.closed)
+        assertEquals(0, rig.activations)
+        assertTrue(rig.sent.none { it.optString("type") == "input.text.append" })
+    }
+
+    @Test
+    fun explicitContinueReusesOneMessageAndOnlyAcceptedDisplayedText() {
+        val rig = Rig()
+        rig.start()
+        assertTrue(rig.session.say("Open the settings page"))
+        val typed = rig.sent.single()
+        assertEquals("Open the settings page", typed.getString("text"))
+        assertFalse(rig.session.say("continue"))
+        rig.receive("""{"type":"input.accepted","client_event_id":"wrong"}""")
+        assertFalse(rig.session.say("continue"))
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", typed.getString("event_id")).put("submission_id", typed.getString("submission_id")).toString())
+        rig.receive("""{"type":"computer.label.updated","label":{"text":"Opened the settings"}}""")
+        assertEquals(1, rig.sent.size)
+        assertTrue(rig.session.say("идома"))
+        val continuation = rig.sent.last()
+        assertEquals(2, rig.sent.size)
+        assertEquals("input.text.append", continuation.getString("type"))
+        assertTrue(continuation.getString("text").contains("Accepted user task: Open the settings page"))
+        assertTrue(continuation.getString("text").contains("Assistant text shown: Opened the settings"))
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", continuation.getString("event_id")).toString())
+        assertTrue(rig.session.say("continue task"))
+        assertEquals(1, rig.sent.last().getString("text").lineSequence().count { it.startsWith("Accepted user task:") })
+        assertFalse(rig.sent.last().getString("text").contains("Accepted user task: идома"))
+    }
+
+    @Test
+    fun gesturesKeepExistingResultsAndNeverEnterRecap() {
+        val rig = Rig()
+        rig.start()
+        rig.picture(10)
+        rig.ready(10L to move(1, 1), 10L to click)
+        rig.advance(SkydiveSession.RESULT_AFTER_INPUT_MS)
+        assertEquals(listOf("succeeded", "succeeded"), rig.results())
+        assertTrue(rig.sent.all { it.optString("type") == "computer.command.results" })
+        assertTrue(rig.session.say("continue"))
+        assertEquals("continue", rig.sent.last().getString("text"))
+    }
+
+    @Test
+    fun modeSetupIsNotRecordedAndStopDoesNotCarryContextIntoNewSession() {
+        val rig = Rig()
+        rig.session.start("Selected mode and private startup instructions")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        val initial = rig.sent.single()
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", initial.getString("event_id")).toString())
+        rig.receive("""{"type":"computer.label.updated","label":{"text":"Ready for the task"}}""")
+        assertTrue(rig.session.say("continue"))
+        assertFalse(rig.sent.last().getString("text").contains("private startup instructions"))
+        assertTrue(rig.sent.last().getString("text").contains("Ready for the task"))
+        rig.session.stop()
+        assertFalse(rig.session.say("continue"))
+        val fresh = Rig()
+        fresh.start()
+        assertTrue(fresh.session.say("continue"))
+        assertEquals("continue", fresh.sent.single().getString("text"))
+    }
+
+    @Test
+    fun sensitiveTypedContentIsNeverIncludedInContinuation() {
+        val rig = Rig()
+        rig.start()
+        assertTrue(rig.session.say("My password is private"))
+        val sent = rig.sent.single()
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", sent.getString("event_id")).toString())
+        assertTrue(rig.session.say("продолжай"))
+        assertEquals("продолжай", rig.sent.last().getString("text"))
     }
 
     @Test

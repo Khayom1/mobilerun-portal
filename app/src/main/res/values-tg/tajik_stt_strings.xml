@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_title">Навиштани овозии тоҷикӣ (офлайн)</string>
+    <string name="stt_hint">Диктовкаи кӯтоҳи ихтиёрии тоҷикӣ дар телефон. Модели 69,8 MiB танҳо бо дархости ту, берун аз ҷаласаи фаъол, боргирӣ мешавад. «Сабт»-ро пахш кун, то 8 сония бигӯ ва таваққуф кун ё «Қатъ»-ро пахш намо. Дар ҷаласаи фаъол аввал микрофони муқаррариро хомӯш кун. Овоз танҳо дар телефон шинохта мешавад. Агар фиристодани худкор фаъол бошад, як матни зуд шинохташуда ба ҷаласаи ҷории ChatGPT меравад, на сабти овоз.</string>
+    <string name="stt_install">Боргирии модел (69,8 MiB)</string>
+    <string name="stt_remove">Нест кардани модели боргиришуда</string>
+    <string name="stt_record">Сабти овози тоҷикӣ</string>
+    <string name="stt_stop">Қатъ ва шинохтан</string>
+    <string name="stt_auto_send">Як бор худкор фиристодани диктовкаи зуд</string>
+    <string name="stt_preview">Матни шинохташуда (таҳриршаванда)</string>
+    <string name="stt_use">Истифодаи матн (пеш аз фиристодан санҷ)</string>
+    <string name="stt_ready">Модели офлайн омода аст. Вақте омодаӣ, «Сабт»-ро пахш кун.</string>
+    <string name="stt_no_model">Барои диктовкаи тоҷикӣ моделро як бор боргирӣ кун.</string>
+    <string name="stt_unsupported">Ин муҳаррик телефони дастгиришавандаи Android ARM64-ро талаб мекунад. Ба шинохти онлайн намегузарад.</string>
+    <string name="stt_install_outside_session">Аввал ҷаласаи фаъолро қатъ кун. Моделро аз танзимоти ёвар берун аз ҷаласа насб кун.</string>
+    <string name="stt_use_text_entry">Ҷаласа фаъол аст. Майдони навиштани онро кушо ва барои диктовка микрофонро хомӯш кун.</string>
+    <string name="stt_mute_first">Аввал микрофони ҷаласаи фаъолро хомӯш кун ва то анҷоми сухани ёвар сабр кун. Сабт оғоз нашуд.</string>
+    <string name="stt_close_recording_first">Пеш аз кушодани микрофони муқаррарӣ диктовкаи маҳаллии тоҷикиро қатъ ё пӯш.</string>
+    <string name="stt_preparing">Санҷиш ва омодасозии модели офлайн…</string>
+    <string name="stt_recording">Сабт дар телефон. Таваққуф кун ё «Қатъ»-ро пахш намо.</string>
+    <string name="stt_decoding">Шинохти овози тоҷикӣ дар ҳамин телефон…</string>
+    <string name="stt_no_speech">Овоз шинохта нашуд. Ҳеҷ чиз фиристода нашуд.</string>
+    <string name="stt_preview_ready">Матни шинохташударо санҷ ё таҳрир кун.</string>
+    <string name="stt_slow_preview">Шинохт аз ҳадди суръат сусттар шуд. Худкор нафиристодам; матнро санҷ.</string>
+    <string name="stt_downloading">Боргирии файлҳои тасдиқшавандаи модел…</string>
+    <string name="stt_download_progress">Боргирӣ ва санҷиш: %1$d%%</string>
+    <string name="stt_download_failed">Насб ё санҷиши модел ноком шуд. Модели нопурра истифода намешавад. Аз нав кӯшиш кун ё ҷойи холии телефонро санҷ.</string>
+    <string name="stt_removing">Нест кардани модели маҳаллӣ…</string>
+    <string name="stt_cancelling">Бекоркунӣ…</string>
+    <string name="stt_permission_ready">Иҷозати микрофон дода шуд. Вақте омодаӣ, «Сабт»-ро пахш кун.</string>
+    <string name="stt_permission_denied">Иҷозати микрофон нест. Ҳеҷ чиз сабт нашуд.</string>
+    <string name="stt_session_changed">Ҷаласаи аслӣ дастрас нест. Ҳеҷ чиз фиристода нашуд.</string>
+    <string name="stt_error">Шинохти маҳаллӣ анҷом нашуд. Овоз фиристода нашуд. Модел, иҷозатҳо ва хотираи холиро санҷ.</string>
+    <string name="stt_metrics">Ченкунӣ дар ҳамин телефон: санҷиши аввал %1$d мс; боркунии аввалини модел %2$d мс; шинохт %3$d мс / овоз %4$d мс; RTF-и маҳаллӣ %5$.3f. Ин таъхири сервер нест.</string>
+    <string name="stt_attribution">Alpha Cephei Vosk Tajik v0.61, int8 аз krut42 (Apache-2.0), муҳаррики маҳаллии sherpa-onnx v1.13.8. Боркунии аввал метавонад чанд сония гирад. Суръат дар телефони ту чен мешавад.</string>
+</resources>

@@ -20,6 +20,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import com.mobilerun.portal.assistant.AssistantSettingsActivity
 import com.mobilerun.portal.auth.DeviceCodeAuthClient
 import com.mobilerun.portal.R
 import com.mobilerun.portal.location.AndroidLocationSource
@@ -47,6 +48,7 @@ import com.mobilerun.portal.state.ConnectionStateManager
 import com.mobilerun.portal.taskprompt.PortalBalanceRepository
 import com.mobilerun.portal.taskprompt.PortalCloudClient
 import com.mobilerun.portal.triggers.TriggerRepository
+import com.mobilerun.portal.ui.PanelNavigation
 import com.mobilerun.portal.ui.AppLanguage
 import com.mobilerun.portal.ui.addWhitespaceStrippingWatcher
 import com.mobilerun.portal.ui.triggers.TriggerRulesActivity
@@ -172,6 +174,15 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        PanelNavigation.disclosure(binding.sectionReverse, binding.panelReverse, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionPermissions, binding.panelPermissions, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionAutomation, binding.panelAutomation, savedInstanceState)
+        PanelNavigation.disclosure(binding.sectionUpdates, binding.panelUpdates, savedInstanceState)
+        binding.settingsDeviceTools.setOnClickListener {
+            startActivity(Intent(this, com.mobilerun.portal.ui.MainActivity::class.java).setAction(ACTION_DEVICE_TOOLS))
+            finish()
+        }
+        binding.rowAssistant.setOnClickListener { startActivity(Intent(this, AssistantSettingsActivity::class.java)) }
 
         configManager = ConfigManager.getInstance(this)
 
@@ -189,6 +200,11 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
         setupEventFilters()
         setupUpdateSection()
         setupResetButton()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        PanelNavigation.save(outState, binding.panelReverse, binding.panelPermissions, binding.panelAutomation, binding.panelUpdates)
     }
 
     private fun setupToolbar() {
@@ -761,12 +777,12 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
     }
 
     private fun setupLanguage() {
-        binding.textLanguageValue.setText(AppLanguage.current().nativeName)
+        binding.textLanguageValue.setText(AppLanguage.current(this).nativeName)
         binding.rowLanguage.setOnClickListener { showLanguagePicker() }
     }
 
     private fun showLanguagePicker() {
-        val current = AppLanguage.current()
+        val current = AppLanguage.current(this)
         val dialogBinding = DialogLanguagePickerBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(this).setView(dialogBinding.root).create()
         AppLanguage.OPTIONS.forEach { option ->
@@ -774,6 +790,7 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
             val nativeName = getString(option.nativeName)
             val name = getString(option.name)
             val isSelected = option == current
+            item.languageOptionCard.isSelected = isSelected
             item.languageOptionTitle.text = nativeName
             item.languageOptionSubtitle.text = name
             item.languageOptionSubtitle.isVisible = name != nativeName
@@ -785,7 +802,7 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
             )
             item.languageOptionCard.setOnClickListener {
                 dialog.dismiss()
-                if (!isSelected) AppLanguage.set(option.tag)
+                AppLanguage.set(option.tag)
             }
             dialogBinding.languageOptions.addView(item.root)
         }
@@ -1403,6 +1420,7 @@ class SettingsActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener
     }
 
     companion object {
+        internal const val ACTION_DEVICE_TOOLS = "com.khayom.missminutes.action.DEVICE_TOOLS"
         private const val MIN_PORT = 1024
         private const val MAX_PORT = 65535
         private val SMS_CLOUD_REQUIRED_PERMISSIONS = listOf(

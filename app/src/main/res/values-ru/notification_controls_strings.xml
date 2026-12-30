@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skydive_notification_required">Разрешите уведомления Miss Minutes для управления. Затем запустите снова.</string>
+    <string name="skydive_notification_unavailable">Miss Minutes не может запуститься без уведомления с управлением.</string>
+    <string name="skydive_notification_end">Остановить ассистента</string>
+    <string name="skydive_notification_controls_wait">Управление доступно после подключения</string>
+</resources>

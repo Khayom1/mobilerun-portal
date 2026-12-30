@@ -9,7 +9,7 @@ import android.os.Build
 class TriggerScheduler(context: Context) {
 
     companion object {
-        const val ACTION_TRIGGER_ALARM = "com.mobilerun.portal.triggers.action.TRIGGER_ALARM"
+        const val ACTION_TRIGGER_ALARM = "com.khayom.missminutes.triggers.action.TRIGGER_ALARM"
         const val EXTRA_RULE_ID = "extra_rule_id"
     }
 

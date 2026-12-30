@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -20,38 +19,27 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.TextView
-import com.mobilerun.portal.R
 import kotlin.math.roundToInt
 
 /**
- * Everything Skydive draws on screen: a pointer, the model's annotations, a status line and a small
- * control bar. Only the control bar takes touches, and it steps aside when the model touches under it.
+ * Pointer, annotations and temporary captions/safety banners in one non-touchable window.
+ * Session controls and standing status live only in the foreground-service notification.
  * Main thread only.
  */
 @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.R)
-internal class SkydiveOverlay(
-    private val service: AccessibilityService,
-    private val onStop: () -> Unit,
-    private val onToggleMic: () -> Unit,
-    private val onType: () -> Unit,
-) {
+internal class SkydiveOverlay(private val service: AccessibilityService) {
     private val wm = service.getSystemService(WindowManager::class.java)!!
     private val density = service.resources.displayMetrics.density
     private val main = Handler(Looper.getMainLooper())
-    private val insets = wm.maximumWindowMetrics.windowInsets
-    private val statusInset = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
-    private val navInset = insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
 
-    val annotations = Annotations(service).apply { reservedTop = statusInset.toFloat() }
+    val annotations = Annotations(service)
     private val pointer = Pointer(service)
     private val status = TextView(service).apply {
         setTextColor(Color.WHITE)
         textSize = 13f
         maxLines = 5
         ellipsize = android.text.TextUtils.TruncateAt.END
-        maxWidth = (wm.maximumWindowMetrics.bounds.width() * 0.86f).roundToInt()
         setPadding(dp(12), dp(6), dp(12), dp(6))
         background = GradientDrawable().apply {
             cornerRadius = dp(16).toFloat()
@@ -67,130 +55,148 @@ internal class SkydiveOverlay(
         addView(annotations, MATCH_PARENT, MATCH_PARENT)
         addView(pointer, MATCH_PARENT, MATCH_PARENT)
         addView(pixel, FrameLayout.LayoutParams(1, 1))
+        addView(status, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (r - l != oldR - oldL || b - t != oldB - oldT) updateBannerBounds()
+        }
     }
-    private var persistent: String? = null
-    private val bannerDone = Runnable { showStatus(persistent) }
-    private val bar = ControlBar(service)
-    private val dock = LinearLayout(service).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_HORIZONTAL
-        addView(status, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(6) })
-        addView(bar, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-    }
-    private var dockParams: WindowManager.LayoutParams? = null
-    private val restoreDock = Runnable { setDockTouchable(true) }
 
-    fun nudge() {
-        if (layer.parent == null) return
-        pixelOdd = !pixelOdd
-        pixel.setBackgroundColor(if (pixelOdd) 0x02000000 else 0x01000000)
+    private val caption = ReplyCaption()
+    private var replyBanner: String? = null
+    private var safetyBanner: String? = null
+    private val captionDone = Runnable { dismissCaption() }
+    private val bannerDone = Runnable {
+        safetyBanner = null
+        renderBanner()
     }
 
     private fun dp(v: Int) = (v * density).roundToInt()
 
-    private fun params(w: Int, h: Int, extra: Int) = WindowManager.LayoutParams(
-        w, h, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or extra,
-        PixelFormat.TRANSLUCENT,
-    ).apply {
-        gravity = Gravity.TOP or Gravity.START
-        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-        setFitInsetsTypes(0)
+    private fun updateBannerBounds() {
+        val metrics = wm.maximumWindowMetrics
+        val safe = metrics.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
+        )
+        annotations.reservedTop = safe.top.toFloat()
+        val maxWidth = minOf(
+            (metrics.bounds.width() * 0.86f).roundToInt(),
+            metrics.bounds.width() - safe.left - safe.right - dp(16),
+        ).coerceAtLeast(1)
+        if (status.maxWidth != maxWidth) status.maxWidth = maxWidth
+        val p = status.layoutParams as? FrameLayout.LayoutParams ?: return
+        val top = safe.top + dp(8)
+        // Center in the safe horizontal interval even with a landscape camera notch.
+        status.translationX = (safe.left - safe.right) / 2f
+        if (p.topMargin != top) {
+            p.topMargin = top
+            status.layoutParams = p
+        }
+    }
+
+    fun nudge() {
+        if (closed || layer.parent == null) return
+        pixelOdd = !pixelOdd
+        pixel.setBackgroundColor(if (pixelOdd) 0x02000000 else 0x01000000)
     }
 
     fun show() {
-        if (layer.parent != null) return
-        wm.addView(layer, params(MATCH_PARENT, MATCH_PARENT,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON))
-        val p = params(WRAP_CONTENT, WRAP_CONTENT, 0).apply {
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y = navInset + dp(12)
-            title = "Skydive"
+        if (closed || layer.parent != null) return
+        updateBannerBounds()
+        val params = WindowManager.LayoutParams(
+            MATCH_PARENT, MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            setFitInsetsTypes(0)
+            title = "Skydive visual feedback"
         }
-        wm.addView(dock, p)
-        dockParams = p
+        wm.addView(layer, params)
     }
 
-    /** Closed overlays never let a gesture through: the session has ended. Main thread only. */
+    /** Closed overlays never let a new gesture through; the session has ended. Main thread only. */
     var closed = false
         private set
 
     fun close() {
+        if (closed) return
         closed = true
-        main.removeCallbacks(restoreDock)
         main.removeCallbacks(bannerDone)
+        dismissCaption()
+        safetyBanner = null
+        renderBanner()
         pointer.stop()
         if (layer.parent != null) wm.removeViewImmediate(layer)
-        if (dock.parent != null) wm.removeViewImmediate(dock)
-        dockParams = null
     }
 
-    /** The standing status line, shown whenever no banner is up. */
-    fun setStatus(text: String?) {
-        persistent = text
-        if (!main.hasCallbacks(bannerDone)) showStatus(text)
+    /** Temporary reply caption or safety banner, independent of standing notification status. */
+    fun banner(text: String, replyId: Long? = null) {
+        if (closed) return
+        dismissCaption()
+        if (replyId != null) {
+            replyBanner = text
+            caption.show(replyId)
+            main.postDelayed(captionDone, ReplyCaption.readingTimeout(text.length))
+        } else {
+            safetyBanner = text
+            main.removeCallbacks(bannerDone)
+            main.postDelayed(bannerDone, ReplyCaption.readingTimeout(text.length))
+        }
+        renderBanner()
     }
 
-    /** A message from ChatGPT, shown for a while above the controls. */
-    fun banner(text: String) {
-        main.removeCallbacks(bannerDone)
-        showStatus(text)
-        main.postDelayed(bannerDone, (6_500L + 40L * text.length).coerceAtMost(20_000L))
+    /** A single text caption, regardless of where the model places consecutive notes. */
+    fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long) {
+        if (closed) return
+        dismissCaption()
+        caption.show(replyId)
+        annotations.note(text, x, y, color, size)
+        main.postDelayed(captionDone, ReplyCaption.readingTimeout(text.length))
     }
 
-    private fun showStatus(text: String?) {
+    /** Speech was queued. Its individual completion callback normally dismisses the caption. */
+    fun captionQueued(replyId: Long) {
+        if (closed || !caption.isCurrent(replyId)) return
+        main.removeCallbacks(captionDone)
+        main.postDelayed(captionDone, ReplyCaption.VOICE_TIMEOUT_MS)
+    }
+
+    fun dismissCaption(replyId: Long? = null) {
+        if (!caption.dismiss(replyId)) return
+        main.removeCallbacks(captionDone)
+        annotations.clearNotes()
+        if (replyBanner != null) {
+            replyBanner = null
+            renderBanner()
+        }
+    }
+
+    private fun renderBanner() {
+        val text = if (closed) null else safetyBanner ?: replyBanner
         status.text = text
         status.visibility = if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+        if (status.visibility == View.VISIBLE) updateBannerBounds()
     }
 
-    fun setMic(available: Boolean, muted: Boolean) = bar.setMic(available, muted)
-
-    fun movePointer(x: Float, y: Float, press: Boolean = false) = pointer.moveTo(x, y, press)
+    fun movePointer(x: Float, y: Float, press: Boolean = false) {
+        if (!closed) pointer.moveTo(x, y, press)
+    }
 
     fun hidePointer() = pointer.hide()
 
-    /** Keep the dock above the keyboard, or above the navigation bar when there is none. */
-    fun keyboardTop(top: Int?) {
-        val p = dockParams ?: return
-        val screen = wm.maximumWindowMetrics.bounds.height()
-        val lift = if (top != null && top in 1 until screen) maxOf(navInset, screen - top) else navInset
-        val y = lift + dp(12)
-        if (p.y == y) return
-        p.y = y
-        wm.updateViewLayout(dock, p)
-    }
+    /** No control bar obscures the keyboard or an injected gesture any longer. */
+    @Suppress("UNUSED_PARAMETER")
+    fun keyboardTop(top: Int?) = Unit
 
-    /**
-     * Touches injected by the accessibility service land on the topmost window. When one is aimed at
-     * the dock, make the dock untouchable for the length of the gesture so the app below receives it.
-     */
-    fun clearWay(x: Float, y: Float, x2: Float = x, y2: Float = y, then: (open: Boolean) -> Unit) {
-        if (closed) return then(false)
-        main.removeCallbacks(restoreDock)
-        if (dock.parent == null || !dock.isShown) return then(true)
-        val at = IntArray(2).also(dock::getLocationOnScreen)
-        val m = dp(6)
-        val area = Box((at[0] - m).toFloat(), (at[1] - m).toFloat(), (at[0] + dock.width + m).toFloat(), (at[1] + dock.height + m).toFloat())
-        if (!Geometry.pathEntersBox(floatArrayOf(x, y, x2, y2), 0f, area)) return then(true)
-        setDockTouchable(false)
-        main.postDelayed({ then(!closed) }, 50)
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun clearWay(x: Float, y: Float, x2: Float = x, y2: Float = y, then: (open: Boolean) -> Unit) =
+        then(!closed)
 
-    fun gestureDone() {
-        main.removeCallbacks(restoreDock)
-        main.postDelayed(restoreDock, 500)
-    }
-
-    private fun setDockTouchable(touchable: Boolean) {
-        val p = dockParams ?: return
-        val flag = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        val next = if (touchable) p.flags and flag.inv() else p.flags or flag
-        if (next != p.flags) {
-            p.flags = next
-            wm.updateViewLayout(dock, p)
-        }
-        dock.animate().alpha(if (touchable) 1f else 0.3f).setDuration(120).start()
-    }
+    fun gestureDone() = Unit
 
     /** An arrow pointer that glides to each target and rings on press. */
     private class Pointer(context: Context) : View(context) {
@@ -285,93 +291,6 @@ internal class SkydiveOverlay(
             canvas.drawPath(arrow, fill)
             canvas.drawPath(arrow, outline)
             canvas.restore()
-        }
-    }
-
-    private inner class ControlBar(context: Context) : LinearLayout(context) {
-        private val mic = Glyph(context, Glyph.MIC) { onToggleMic() }
-        private val keys = Glyph(context, Glyph.KEYBOARD) { onType() }
-        private val stop = Glyph(context, Glyph.STOP) { onStop() }
-
-        init {
-            orientation = HORIZONTAL
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(30).toFloat()
-                setColor(0xF2121216.toInt())
-                setStroke(dp(1), 0x33FFFFFF)
-            }
-            elevation = dp(8).toFloat()
-            for (g in listOf(mic, keys, stop)) addView(g, LayoutParams(dp(46), dp(46)).apply { setMargins(dp(3), 0, dp(3), 0) })
-            mic.contentDescription = context.getString(R.string.skydive_mute)
-            keys.contentDescription = context.getString(R.string.skydive_type)
-            stop.contentDescription = context.getString(R.string.skydive_stop)
-        }
-
-        fun setMic(available: Boolean, muted: Boolean) {
-            mic.visibility = if (available) View.VISIBLE else View.GONE
-            mic.shape = if (muted) Glyph.MIC_OFF else Glyph.MIC
-            mic.contentDescription = context.getString(if (muted) R.string.skydive_unmute else R.string.skydive_mute)
-            mic.invalidate()
-        }
-    }
-
-    /** A round button that paints its own symbol. */
-    private class Glyph(context: Context, var shape: Int, click: () -> Unit) : View(context) {
-        companion object {
-            const val MIC = 0
-            const val MIC_OFF = 1
-            const val KEYBOARD = 2
-            const val STOP = 3
-        }
-
-        private val d = context.resources.displayMetrics.density
-        private val disc = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            strokeCap = Paint.Cap.ROUND
-            strokeWidth = 2.2f * d
-        }
-        private val r = RectF()
-
-        init {
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { click() }
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            disc.color = if (shape == STOP) 0xFFE5484D.toInt() else 0x26FFFFFF
-            canvas.drawCircle(cx, cy, minOf(cx, cy), disc)
-            when (shape) {
-                MIC, MIC_OFF -> {
-                    ink.style = Paint.Style.FILL
-                    r.set(cx - 4 * d, cy - 10 * d, cx + 4 * d, cy + 3 * d)
-                    canvas.drawRoundRect(r, 4 * d, 4 * d, ink)
-                    ink.style = Paint.Style.STROKE
-                    r.set(cx - 7.5f * d, cy - 6 * d, cx + 7.5f * d, cy + 6.5f * d)
-                    canvas.drawArc(r, 0f, 180f, false, ink)
-                    canvas.drawLine(cx, cy + 6.5f * d, cx, cy + 10 * d, ink)
-                    if (shape == MIC_OFF) canvas.drawLine(cx - 9 * d, cy - 10 * d, cx + 9 * d, cy + 10 * d, ink)
-                }
-                KEYBOARD -> {
-                    ink.style = Paint.Style.STROKE
-                    r.set(cx - 11 * d, cy - 7 * d, cx + 11 * d, cy + 7 * d)
-                    canvas.drawRoundRect(r, 3 * d, 3 * d, ink)
-                    ink.style = Paint.Style.FILL
-                    for (row in 0..1) for (col in 0..3) {
-                        canvas.drawCircle(cx - 6.3f * d + col * 4.2f * d, cy - 2.5f * d + row * 4 * d, 1.1f * d, ink)
-                    }
-                    canvas.drawLine(cx - 5 * d, cy + 4.3f * d, cx + 5 * d, cy + 4.3f * d, ink.apply { style = Paint.Style.STROKE })
-                }
-                STOP -> {
-                    ink.style = Paint.Style.FILL
-                    r.set(cx - 6 * d, cy - 6 * d, cx + 6 * d, cy + 6 * d)
-                    canvas.drawRoundRect(r, 2 * d, 2 * d, ink)
-                }
-            }
         }
     }
 }

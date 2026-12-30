@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_title">Режимҳо</string>
+    <string name="mode_privacy_hint">Режимро бо калимаи калидӣ ва дастурҳои худ соз. Дар саҳифаи гӯшкунӣ калидро алоҳида ё пас аз «Мисс Минутка» бигӯ. Ҷаласаи нав танҳо пас аз тасдиқи ту оғоз мешавад. Ҳангоми қатъ режим ва контексти маҳаллӣ тоза мешаванд; таърифҳо дар телефон мемонанд. ChatGPT метавонад таърих ё хотираро дар сервер нигоҳ дорад.</string>
+    <string name="mode_new">Режими нав</string>
+    <string name="mode_off">Қатъи режим</string>
+    <string name="mode_none">Режими фаъол нест</string>
+    <string name="mode_empty">Ҳанӯз режим нест</string>
+    <string name="mode_active">Фаъол: %1$s</string>
+    <string name="mode_active_badge">ФАЪОЛ</string>
+    <string name="mode_wake_label">Калиди овозӣ: %1$s</string>
+    <string name="mode_use">Фаъол кардан дар ҷаласаи нав</string>
+    <string name="mode_edit">Таҳрири режим</string>
+    <string name="mode_delete">Нест кардани режим</string>
+    <string name="mode_delete_confirm">Таърифи захирашудаи %1$s-ро нест кунем?</string>
+    <string name="mode_save">Сабти режим</string>
+    <string name="mode_name">Номи режим</string>
+    <string name="mode_key">Калимаи фаъолкунӣ (ихтиёрӣ; пешфарз ном аст)</string>
+    <string name="mode_instructions">Дастурҳои хусусии ҳамин режим</string>
+    <string name="mode_error_name">Номро бо 1–80 аломат навис.</string>
+    <string name="mode_error_wake">Калидро бо 2–80 ҳарф, рақам ё фосила навис.</string>
+    <string name="mode_error_collision">Ин калид аллакай истифода мешавад ё махсус аст. Калиди дигар навис.</string>
+    <string name="mode_error_instructions">Дастурҳои 1–7000 аломатиро навис.</string>
+    <string name="mode_error_limit">То 20 режим сабт кардан мумкин аст.</string>
+    <string name="mode_storage_error">Режим хонда ё сабт нашуд, ё пеш аз тасдиқ тағйир ёфт. Ҷаласаи нав оғоз нашуд. Аз нав кӯшиш кун.</string>
+    <string name="mode_launch_details">Режими интихобшуда: %1$s\n\nДастурҳо як бор дар ҷаласаи нав ба ChatGPT фиристода мешаванд:\n%2$s\n\nКонтексти маҳаллӣ ҳангоми анҷом тоза мешавад; барнома хотира ва таърихи серверии ChatGPT-ро идора намекунад.</string>
+    <string name="mode_stop">Қатъи ҷаласаи ҷорӣ</string>
+    <string name="mode_stop_title">Барои гузаштан ҷаласаи ҷориро қатъ кун</string>
+    <string name="mode_stop_hint">Аввал ҷаласаи ҷориро қатъ кун. Контексти маҳаллии он тоза мешавад. Баъди баста шудан, режими дилхоҳро бо тасдиқи нав фаъол кун.</string>
+    <string name="mode_stopping">Дар ҳоли қатъкунӣ. Пас аз баста шудани ҷаласа режимро аз нав интихоб кун.</string>
+    <string name="mode_standard">Режими одӣ</string>
+    <string name="mode_game_title">Режими бозӣ</string>
+    <string name="mode_game_pick">Интихоби бозӣ ё барномаи насбшуда</string>
+    <string name="mode_game_no_selection">Бозӣ интихоб нашудааст</string>
+    <string name="mode_game_picker_item">%1$s\n%2$s</string>
+    <string name="mode_game_desired">Шумораи дилхоҳи курсорҳо (танзимот)</string>
+    <string name="mode_game_actual_hint">Пайвасти ҳозира танҳо 1 курсори фаъол ва фармонҳои пайдарпайро дастгирӣ мекунад. Курсорҳои иловагии дилхоҳ танҳо танзимоти сабтшудаанд, на кори ҳамзамони курсорҳо ё суръати бештар.</string>
+    <string name="mode_game_summary">Бозӣ: %1$s • дилхоҳ %2$d / воқеӣ %3$d</string>
+    <string name="mode_game_empty">Барномаҳои кушодашаванда ёфт нашуданд.</string>
+    <string name="mode_game_error">Бозӣ ё барномаи насбшудаи кушодашавандаро интихоб кун ва шумораи дилхоҳи аз 1 то 5-ро гузор.</string>
+    <string name="mode_game_disclosure">Бозӣ: %1$s (%2$s). Бастаи ҳамин барнома ба дастури режим дохил мешавад. Курсорҳои дилхоҳ: %3$d; курсорҳои дастгиришаванда: %4$d. Барнома бозиро худкор намекушояд ва қоидаҳои онро давр намезанад; онро бо тарзи одӣ кушо.</string>
+</resources>

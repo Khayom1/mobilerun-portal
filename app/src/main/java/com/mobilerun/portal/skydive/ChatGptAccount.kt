@@ -37,7 +37,7 @@ internal object ChatGptAccount {
     private const val PORT = 1455
     private const val REDIRECT = "http://127.0.0.1:$PORT/auth/callback"
     private const val SCOPE = "openid profile email offline_access"
-    const val RETURN_URI = "com.mobilerun.portal.chatgpt://signed-in"
+    const val RETURN_URI = "com.khayom.missminutes.chatgpt://signed-in"
     private const val PREFS = "mobilerun_chatgpt_account"
     private const val KEY_ALIAS = "mobilerun_chatgpt_tokens"
     private const val LISTEN_MS = 180_000
@@ -154,8 +154,8 @@ internal object ChatGptAccount {
 
     private fun respond(out: java.io.OutputStream, status: Int, outcome: String) {
         val page = when (outcome) {
-            "signed-in" -> page("Signed in", "You can return to Mobilerun Portal.", true)
-            "failed" -> page("Sign-in failed", "Return to Mobilerun Portal and try again.", true)
+            "signed-in" -> page("Signed in", "You can return to Miss Minutes.", true)
+            "failed" -> page("Sign-in failed", "Return to Miss Minutes and try again.", true)
             else -> "Not found"
         }
         val body = page.toByteArray()
@@ -167,7 +167,7 @@ internal object ChatGptAccount {
     }
 
     private fun page(title: String, line: String, back: Boolean): String {
-        val link = if (back) "<p><a href=\"$RETURN_URI\">Open Portal</a></p><script>location.href='$RETURN_URI'</script>" else ""
+        val link = if (back) "<p><a href=\"$RETURN_URI\">Open Miss Minutes</a></p><script>location.href='$RETURN_URI'</script>" else ""
         return "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>$title</title>" +
             "<body style='font-family:sans-serif;text-align:center;padding:48px 24px'><h2>$title</h2><p>$line</p>$link</body>"
     }
@@ -230,6 +230,7 @@ internal object ChatGptAccount {
     }
 
     fun signOut(context: Context) {
+        com.mobilerun.portal.modes.ModeStore.clearRuntime()
         synchronized(store) {
             signOuts++
             cached = null

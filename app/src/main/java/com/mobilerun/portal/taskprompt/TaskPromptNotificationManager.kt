@@ -1,5 +1,6 @@
 package com.mobilerun.portal.taskprompt
 
+import com.mobilerun.portal.ui.portalText
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -14,12 +15,11 @@ import com.mobilerun.portal.ui.MainActivity
 import androidx.core.net.toUri
 
 object TaskPromptNotificationManager {
-    const val ACTION_CANCEL_TASK = "com.mobilerun.portal.taskprompt.action.CANCEL_TASK"
-    const val ACTION_TASK_STATE_CHANGED = "com.mobilerun.portal.taskprompt.action.TASK_STATE_CHANGED"
+    const val ACTION_CANCEL_TASK = "com.khayom.missminutes.taskprompt.action.CANCEL_TASK"
+    const val ACTION_TASK_STATE_CHANGED = "com.khayom.missminutes.taskprompt.action.TASK_STATE_CHANGED"
     const val EXTRA_TASK_ID = "extra_task_id"
 
     private const val CHANNEL_ID = "task_prompt_channel"
-    private const val CHANNEL_NAME = "Portal Tasks"
     private const val NOTIFICATION_ID = 3101
     private const val TAG = "TaskPromptNotif"
 
@@ -46,9 +46,9 @@ object TaskPromptNotificationManager {
         notify(
             context = context,
             title = if (phase == PortalTaskNotificationPhase.CANCELLING) {
-                context.getString(R.string.task_prompt_notification_cancelling_title)
+                context.portalText(R.string.task_prompt_notification_cancelling_title)
             } else {
-                context.getString(R.string.task_prompt_notification_running_title)
+                context.portalText(R.string.task_prompt_notification_running_title)
             },
             message = buildNotificationMessage(context, record),
             ongoing = true,
@@ -64,10 +64,10 @@ object TaskPromptNotificationManager {
         fallbackMessage: String,
     ) {
         val title = when (record.lastStatus) {
-            PortalTaskTracking.STATUS_COMPLETED -> context.getString(R.string.task_prompt_notification_completed_title)
-            PortalTaskTracking.STATUS_FAILED -> context.getString(R.string.task_prompt_notification_failed_title)
-            PortalTaskTracking.STATUS_CANCELLED -> context.getString(R.string.task_prompt_notification_cancelled_title)
-            else -> context.getString(R.string.task_prompt_notification_running_title)
+            PortalTaskTracking.STATUS_COMPLETED -> context.portalText(R.string.task_prompt_notification_completed_title)
+            PortalTaskTracking.STATUS_FAILED -> context.portalText(R.string.task_prompt_notification_failed_title)
+            PortalTaskTracking.STATUS_CANCELLED -> context.portalText(R.string.task_prompt_notification_cancelled_title)
+            else -> context.portalText(R.string.task_prompt_notification_running_title)
         }
 
         val message = details?.summary?.takeIf { it.isNotBlank() }
@@ -109,7 +109,7 @@ object TaskPromptNotificationManager {
         taskId: String,
     ) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        createNotificationChannel(manager)
+        createNotificationChannel(context, manager)
 
         val signature = NotificationSignature(
             title = title,
@@ -140,7 +140,7 @@ object TaskPromptNotificationManager {
         if (includeCancelAction) {
             builder.addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                context.getString(R.string.task_prompt_cancel_button),
+                context.portalText(R.string.task_prompt_cancel_button),
                 buildCancelPendingIntent(context, taskId),
             )
         }
@@ -152,10 +152,10 @@ object TaskPromptNotificationManager {
         }
     }
 
-    private fun createNotificationChannel(manager: NotificationManager) {
+    private fun createNotificationChannel(context: Context, manager: NotificationManager) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            context.portalText(R.string.notification_tasks_channel),
             NotificationManager.IMPORTANCE_LOW,
         )
         manager.createNotificationChannel(channel)
@@ -192,9 +192,9 @@ object TaskPromptNotificationManager {
         record: PortalActiveTaskRecord,
     ): String {
         val preview = record.promptPreview.ifBlank {
-            context.getString(R.string.task_prompt_notification_default_message)
+            context.portalText(R.string.task_prompt_notification_default_message)
         }
-        return "$preview\n${context.getString(R.string.task_prompt_task_id_label)}: ${record.taskId}"
+        return "$preview\n${context.portalText(R.string.task_prompt_task_id_label)}: ${record.taskId}"
     }
 
     private fun buildTerminalFallbackMessage(
@@ -206,21 +206,21 @@ object TaskPromptNotificationManager {
         return when (record.lastStatus) {
             PortalTaskTracking.STATUS_COMPLETED -> {
                 if (steps != null) {
-                    context.getString(R.string.task_prompt_completed_steps, steps)
+                    context.portalText(R.string.task_prompt_completed_steps, steps)
                 } else {
-                    context.getString(R.string.task_prompt_completed_generic)
+                    context.portalText(R.string.task_prompt_completed_generic)
                 }
             }
 
             PortalTaskTracking.STATUS_FAILED -> {
                 if (steps != null) {
-                    context.getString(R.string.task_prompt_failed_steps, steps)
+                    context.portalText(R.string.task_prompt_failed_steps, steps)
                 } else {
-                    context.getString(R.string.task_prompt_failed_generic)
+                    context.portalText(R.string.task_prompt_failed_generic)
                 }
             }
 
-            PortalTaskTracking.STATUS_CANCELLED -> context.getString(R.string.task_prompt_cancelled_generic)
+            PortalTaskTracking.STATUS_CANCELLED -> context.portalText(R.string.task_prompt_cancelled_generic)
             else -> null
         }
     }

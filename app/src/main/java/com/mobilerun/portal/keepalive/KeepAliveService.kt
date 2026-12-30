@@ -1,5 +1,6 @@
 package com.mobilerun.portal.keepalive
 
+import com.mobilerun.portal.ui.portalText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -29,8 +30,8 @@ class KeepAliveService : Service(), ConfigManager.ConfigChangeListener {
         private const val POLL_INTERVAL_MS = 30_000L
         private const val WAKE_SETTLE_DELAY_MS = 750L
 
-        const val ACTION_RECONCILE = "com.mobilerun.portal.action.KEEP_ALIVE_RECONCILE"
-        const val ACTION_STOP = "com.mobilerun.portal.action.KEEP_ALIVE_STOP"
+        const val ACTION_RECONCILE = "com.khayom.missminutes.action.KEEP_ALIVE_RECONCILE"
+        const val ACTION_STOP = "com.khayom.missminutes.action.KEEP_ALIVE_STOP"
 
         @Volatile
         private var instance: KeepAliveService? = null
@@ -560,7 +561,7 @@ class KeepAliveService : Service(), ConfigManager.ConfigChangeListener {
         val channel =
             NotificationChannel(
                 CHANNEL_ID,
-                getString(R.string.keep_screen_awake_notification_title),
+                portalText(R.string.keep_screen_awake_notification_title),
                 NotificationManager.IMPORTANCE_LOW,
             )
         val notificationManager = getSystemService(NotificationManager::class.java)
@@ -581,14 +582,14 @@ class KeepAliveService : Service(), ConfigManager.ConfigChangeListener {
             )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.keep_screen_awake_notification_title))
-            .setContentText(getString(R.string.keep_screen_awake_notification_text))
+            .setContentTitle(portalText(R.string.keep_screen_awake_notification_title))
+            .setContentText(portalText(R.string.keep_screen_awake_notification_text))
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                getString(R.string.keep_screen_awake_notification_stop),
+                portalText(R.string.keep_screen_awake_notification_stop),
                 stopPendingIntent,
             )
             .build()

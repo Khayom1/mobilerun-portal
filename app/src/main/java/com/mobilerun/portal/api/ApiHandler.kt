@@ -1,5 +1,7 @@
 package com.mobilerun.portal.api
 
+import com.mobilerun.portal.R
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityOptions
 import android.app.ActivityManager
@@ -97,7 +99,7 @@ class ApiHandler(
                 "nodes (no active window / root filtered out). Toggle Mobilerun " +
                 "Accessibility off and on; reboot the device if it persists."
         private const val APP_LAUNCH_REQUIRES_ACCESSIBILITY = "App launch requires Accessibility service"
-        const val ACTION_INSTALL_RESULT = "com.mobilerun.portal.action.INSTALL_RESULT"
+        const val ACTION_INSTALL_RESULT = "com.khayom.missminutes.action.INSTALL_RESULT"
         const val EXTRA_INSTALL_SUCCESS = "install_success"
         const val EXTRA_INSTALL_MESSAGE = "install_message"
         const val EXTRA_INSTALL_PACKAGE = "install_package"
@@ -838,7 +840,7 @@ class ApiHandler(
             return ApiResponse.Error("Missing required param: 'package'")
         }
         if (packageName == context.packageName) {
-            return ApiResponse.Error("Refusing to stop Mobilerun Portal")
+            return ApiResponse.Error("Refusing to stop Miss Minutes")
         }
 
         val pm = getPackageManager()
@@ -1553,7 +1555,7 @@ class ApiHandler(
                 )
                 // Show permission dialog to guide the user
                 showInstallPermissionDialog()
-                return ApiResponse.Error("Install permission denied. Please enable 'Install unknown apps' for Mobilerun Portal in Settings.")
+                return ApiResponse.Error("Install permission denied. Please enable 'Install unknown apps' for Miss Minutes in Settings.")
             }
 
             if (expectedSizeBytes > MAX_APK_BYTES) {
@@ -1684,7 +1686,7 @@ class ApiHandler(
             }
         }
 
-        val action = "com.mobilerun.portal.INSTALL_COMPLETE_${sessionId}"
+        val action = "com.khayom.missminutes.INSTALL_COMPLETE_${sessionId}"
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             sessionId,
@@ -1754,9 +1756,9 @@ class ApiHandler(
         }
 
         val message = if (success) {
-            "App installed successfully$packageSuffix"
+            context.portalText(R.string.notification_install_ok, packageSuffix)
         } else {
-            "Install failed$packageSuffix: $errorMsg"
+            context.portalText(R.string.notification_install_failed, packageSuffix, errorMsg)
         }
 
         notifyInstallResult(success, message, installedPackageName)
@@ -1784,7 +1786,7 @@ class ApiHandler(
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             INSTALL_NOTIFICATION_CHANNEL_ID,
-            "Install Results",
+            context.portalText(R.string.notification_install_channel),
             NotificationManager.IMPORTANCE_HIGH,
         )
         nm.createNotificationChannel(channel)
@@ -1797,7 +1799,7 @@ class ApiHandler(
 
         val notification = NotificationCompat.Builder(context, INSTALL_NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(icon)
-            .setContentTitle("App install")
+            .setContentTitle(context.portalText(R.string.notification_install_title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setAutoCancel(true)
@@ -1907,7 +1909,7 @@ class ApiHandler(
             // Show permission dialog to guide the user
             showInstallPermissionDialog()
             return ApiResponse.Error(
-                "Install permission denied. Please enable 'Install unknown apps' for Mobilerun Portal in Settings.",
+                "Install permission denied. Please enable 'Install unknown apps' for Miss Minutes in Settings.",
             )
         }
 
@@ -2169,7 +2171,7 @@ class ApiHandler(
             val channelId = "stream_start_channel"
             val channel = NotificationChannel(
                 channelId,
-                "Start Streaming",
+                context.portalText(R.string.notification_stream_request_channel),
                 NotificationManager.IMPORTANCE_HIGH
             )
             val notificationManager = context.getSystemService(NotificationManager::class.java)
@@ -2177,8 +2179,8 @@ class ApiHandler(
 
             val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentTitle("Start Screen Streaming")
-                .setContentText("Tap to allow cloud screen sharing")
+                .setContentTitle(context.portalText(R.string.notification_stream_request_title))
+                .setContentText(context.portalText(R.string.notification_stream_request_text))
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

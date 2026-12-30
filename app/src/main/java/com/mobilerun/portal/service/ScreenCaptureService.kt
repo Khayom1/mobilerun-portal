@@ -1,5 +1,7 @@
 package com.mobilerun.portal.service
 
+import com.mobilerun.portal.R
+import com.mobilerun.portal.ui.portalText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -23,9 +25,9 @@ class ScreenCaptureService : Service() {
         private const val STOP_TIMEOUT_MS = 3000L
         const val NOTIFICATION_ID = 2001
 
-        const val ACTION_START_STREAM = "com.mobilerun.portal.action.START_STREAM"
-        const val ACTION_STOP_STREAM = "com.mobilerun.portal.action.STOP_STREAM"
-        const val ACTION_PERMISSION_RESULT = "com.mobilerun.portal.action.PERMISSION_RESULT"
+        const val ACTION_START_STREAM = "com.khayom.missminutes.action.START_STREAM"
+        const val ACTION_STOP_STREAM = "com.khayom.missminutes.action.STOP_STREAM"
+        const val ACTION_PERMISSION_RESULT = "com.khayom.missminutes.action.PERMISSION_RESULT"
 
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
@@ -240,7 +242,7 @@ class ScreenCaptureService : Service() {
     private fun createNotificationChannel() {
         val serviceChannel = NotificationChannel(
             CHANNEL_ID,
-            "Screen Streaming",
+            portalText(R.string.notification_stream_channel),
             NotificationManager.IMPORTANCE_LOW
         )
         val manager = getSystemService(NotificationManager::class.java)
@@ -259,12 +261,12 @@ class ScreenCaptureService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Screen Streaming Active")
-            .setContentText("Mobilerun Portal is sharing your screen")
+            .setContentTitle(portalText(R.string.notification_stream_active))
+            .setContentText(portalText(R.string.notification_stream_text))
             .setSmallIcon(android.R.drawable.ic_menu_camera) // Use a better icon if available
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                "Stop Streaming",
+                portalText(R.string.notification_stream_stop),
                 stopPendingIntent
             )
             .setPriority(NotificationCompat.PRIORITY_LOW)

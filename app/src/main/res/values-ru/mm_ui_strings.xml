@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mm_library">Ваши режимы</string>
+    <string name="mm_home_tools">Инструменты устройства</string>
+    <string name="mm_system_role">Системный ассистент</string>
+    <string name="mm_speech_tools">Голосовые инструменты</string>
+    <string name="mm_dictation_controls">Запись</string>
+    <string name="mm_models">Языковая модель</string>
+    <string name="mm_review">Проверка текста</string>
+    <string name="mm_account_settings">Язык и ассистент</string>
+    <string name="mm_expanded">Развернуто</string>
+    <string name="mm_collapsed">Свернуто</string>
+    <string name="mm_session">Сеанс</string>
+    <string name="mm_task_options">Параметры задачи</string>
+</resources>

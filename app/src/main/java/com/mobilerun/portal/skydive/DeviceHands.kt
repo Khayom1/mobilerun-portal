@@ -1,5 +1,7 @@
 package com.mobilerun.portal.skydive
 
+import com.mobilerun.portal.R
+import com.mobilerun.portal.ui.portalText
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.app.KeyguardManager
@@ -209,8 +211,8 @@ internal class DeviceHands(
         main.post { overlay.annotations.stroke(points, color, width) }
     }
 
-    override fun note(text: String, x: Float, y: Float, color: Int, size: Float) {
-        main.post { overlay.annotations.note(text, x, y, color, size) }
+    override fun note(text: String, x: Float, y: Float, color: Int, size: Float, replyId: Long) {
+        main.post { overlay.note(text, x, y, color, size, replyId) }
     }
 
     override fun erase(points: FloatArray, width: Float) {
@@ -221,13 +223,17 @@ internal class DeviceHands(
         main.post { overlay.annotations.clear() }
     }
 
-    override fun banner(text: String) {
-        main.post { overlay.banner(text) }
+    override fun safetyCheckBanner() {
+        main.post { overlay.banner(service.portalText(R.string.skydive_safety_check)) }
+    }
+
+    override fun banner(text: String, replyId: Long) {
+        main.post { overlay.banner(text, replyId) }
     }
 
     companion object {
         val BLOCKED = setOf(
-            "com.mobilerun.portal",
+            "com.khayom.missminutes", "com.mobilerun.portal",
             "com.android.permissioncontroller", "com.google.android.permissioncontroller",
             "com.android.packageinstaller", "com.google.android.packageinstaller",
         )

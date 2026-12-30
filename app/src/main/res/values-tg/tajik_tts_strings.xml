@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tajik_tts_title">Овози тоҷикии офлайн (озмоишӣ)</string>
+    <string name="tajik_tts_disclosure">Бастаи ихтиёрии 109 МиБ тавассути Wi-Fi-и бемаҳдуд боргирӣ мешавад. Модели Meta MMS-TTS барои тоҷикӣ (табдили ONNX аз Will Wade), иҷозатномаи CC BY-NC 4.0: танҳо барои истифодаи шахсии ғайритиҷоратӣ. Матн ба провайдери овоз фиристода намешавад. Овоз танҳо пас аз санҷиши суръат дар ҳамин телефон ва тасдиқи шумо фаъол мешавад. Садои аввал бояд дар 2,2 сония, қисмҳои баъдӣ дар 1,2 сония ва зудтар аз вақти шунидани онҳо омода шаванд. Модел метавонад хотираи зиёд талаб кунад. То пахши «Боргирӣ ва санҷиш» чизе боргирӣ намешавад.</string>
+    <string name="tajik_tts_test">Боргирӣ ва санҷиш</string>
+    <string name="tajik_tts_enabled">Овози тоҷикӣ пас аз санҷиши суръати қаблӣ фаъол аст.</string>
+    <string name="tajik_tts_disabled">Овози тоҷикӣ ғайрифаъол аст.</string>
+    <string name="tajik_tts_disable">Хомӯш кардани овоз</string>
+    <string name="tajik_tts_preparing">Омодасозии модели овозии санҷидашуда. Ин экранро кушода нигоҳ доред.</string>
+    <string name="tajik_tts_measuring">Санҷиши суръати овозсозӣ дар ҳамин телефон…</string>
+    <string name="tajik_tts_result">Овози аввал: %1$d мс бо вақти боркунии модел. Синтези аввал: %2$d мс. Синтези дуюм: %3$d мс.</string>
+    <string name="tajik_tts_pass">Санҷиши суръат гузашт</string>
+    <string name="tajik_tts_pass_note">Танҳо агар намунаи тоҷикӣ равшан садо дод, фаъол кунед. Агар ҷавобҳои воқеӣ суст шаванд, овоз хомӯш мешавад.</string>
+    <string name="tajik_tts_slow">Барои суҳбат хеле суст аст</string>
+    <string name="tajik_tts_slow_note">Модел хомӯш мемонад. Овозҳои қаблӣ бетағйиранд.</string>
+    <string name="tajik_tts_enable">Фаъол кардан</string>
+    <string name="tajik_tts_close">Пӯшидан</string>
+    <string name="tajik_tts_failed">Боргирӣ ё санҷиши овоз ноком шуд. Wi-Fi-и бемаҳдуд ва фазои холиро санҷед. Овоз хомӯш мемонад.</string>
+    <string name="tajik_tts_unavailable">Телефони ARM-и 64-битии мувофиқ лозим аст ва санҷиши дигари овоз набояд фаъол бошад.</string>
+</resources>

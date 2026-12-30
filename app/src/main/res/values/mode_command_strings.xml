@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="say_open_modes" type="id" />
+    <item name="mode_edit_game_toggle" type="id" />
+    <string name="mode_local_command_hint">During a session, open the keyboard and type “activate Study mode”, or use optional offline Tajik dictation. Ordinary live voice goes to the conversation, not the local mode chooser.</string>
+    <string name="mode_saved_verified">Mode saved: %1$s</string>
+    <string name="mode_delete_active_first">Stop this mode before deleting it.</string>
+    <string name="mode_command_not_found">No unique mode matched. Check the name or wake key in Modes. Nothing was sent.</string>
+    <string name="mode_switch_stop">Stop current session to switch</string>
+    <string name="mode_switch_wait">Stopping the current session…</string>
+    <string name="mode_switch_hint">To use “%1$s”, stop the current session first. Its local context will be cleared. Then confirm a new session.</string>
+    <string name="mode_switch_ready">Previous session closed. Continue to request new screen-sharing permission.</string>
+</resources>

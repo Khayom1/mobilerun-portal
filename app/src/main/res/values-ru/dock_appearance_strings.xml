@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dock_appearance_title">Панель управления</string>
+    <string name="dock_appearance_compact">Компактный</string>
+    <string name="dock_appearance_standard">Обычный</string>
+    <string name="dock_appearance_large">Крупный</string>
+    <string name="dock_appearance_size">Размер: %1$s</string>
+    <string name="dock_appearance_opacity">Непрозрачность: %1$d%%</string>
+    <string name="dock_appearance_percent">%1$d%%</string>
+    <string name="dock_appearance_defaults">Вернуть по умолчанию</string>
+</resources>

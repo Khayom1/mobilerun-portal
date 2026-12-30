@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:fillViewport="true"
+    android:background="@color/background_primary">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+            <ImageButton
+                android:id="@+id/stt_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/portal_icon_button"
+                android:tint="@color/mobilerun_primary"
+                android:src="@drawable/chevron_left"
+                android:contentDescription="@string/assistant_back" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:layout_height="wrap_content"
+                android:text="@string/stt_title"
+                android:textStyle="bold"
+                android:textSize="25sp" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="@string/stt_hint"
+            android:layout_marginBottom="16dp"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/mm_panel"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mm_dictation_controls"
+                android:textSize="12sp"
+                android:textColor="@color/mobilerun_primary"
+                android:letterSpacing="0.08"
+                android:fontFamily="sans-serif-medium"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                android:id="@+id/stt_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="16sp"
+                android:accessibilityLiveRegion="polite" />
+
+            <Switch
+                android:id="@+id/stt_auto_send"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/stt_auto_send" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionPrimary"
+                android:id="@+id/stt_record"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/stt_record" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionSecondary"
+                android:id="@+id/stt_stop"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/stt_stop" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionText"
+                android:id="@+id/stt_cancel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/assistant_cancel" />
+
+            <TextView
+                android:id="@+id/stt_measures"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="14sp"
+                android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/mm_panel"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mm_review"
+                android:textSize="12sp"
+                android:textColor="@color/mobilerun_primary"
+                android:letterSpacing="0.08"
+                android:fontFamily="sans-serif-medium"
+                android:accessibilityHeading="true" />
+
+            <EditText
+                android:id="@+id/stt_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minLines="3"
+                android:maxLength="8192"
+                android:gravity="top|start"
+                android:inputType="textMultiLine"
+                android:imeOptions="flagNoPersonalizedLearning"
+                android:importantForAutofill="no"
+                android:saveEnabled="false"
+                android:hint="@string/stt_preview" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionPrimary"
+                android:id="@+id/stt_use"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/stt_use" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/mm_panel"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mm_models"
+                android:textSize="12sp"
+                android:textColor="@color/mobilerun_primary"
+                android:letterSpacing="0.08"
+                android:fontFamily="sans-serif-medium"
+                android:accessibilityHeading="true" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionSecondary"
+                android:id="@+id/stt_install"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:text="@string/stt_install" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/MmActionText"
+                android:id="@+id/stt_remove"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/stt_remove" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/stt_attribution"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

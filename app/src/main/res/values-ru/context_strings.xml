@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="context_continue_button">Продолжить задачу</string>
+    <string name="context_continue_phrase">продолжить задачу</string>
+    <string name="context_continue_hint">«Продолжить» отправляет ChatGPT короткие недавние фрагменты задач этого сеанса в одном сообщении. Локальные фрагменты хранятся только в оперативной памяти и очищаются при остановке. Не вводите секреты. Приложение не управляет хранением данных на сервере.</string>
+</resources>

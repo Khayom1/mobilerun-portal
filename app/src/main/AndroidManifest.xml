@@ -50,6 +50,9 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <!-- The system voice that reads Skydive replies when Phonon can't. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -65,6 +68,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:localeConfig="@xml/portal_locales"
         android:theme="@style/Theme.Mobilerun"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
@@ -154,12 +158,28 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Transparent" />
 
-        <!-- Lets Skydive be picked as the phone's assistant app. -->
+        <activity
+            android:name=".modes.AssistantModesActivity"
+            android:exported="false" android:label="@string/mode_title" />
+        <activity android:name=".speech.stt.TajikDictationActivity"
+            android:exported="false" android:label="@string/stt_title" />
+        <activity
+            android:name=".assistant.AssistantSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_assistant_entry_title" />
+        <activity
+            android:name=".assistant.AssistantLaunchActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MobilerunPortal.Dialog" />
+
+        <!-- Keep the existing component name so prior Android assistant selections remain valid. -->
         <activity-alias
             android:name=".skydive.SkydiveAssist"
             android:exported="true"
-            android:label="@string/skydive_card_title"
-            android:targetActivity=".skydive.SkydiveStartActivity">
+            android:label="@string/assistant_name"
+            android:targetActivity=".assistant.AssistantLaunchActivity">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -184,7 +204,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.mobilerun.portal.chatgpt" android:host="signed-in" />
+                <data android:scheme="com.khayom.missminutes.chatgpt" android:host="signed-in" />
             </intent-filter>
         </activity>
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stt_title">Таджикская диктовка офлайн</string>
+    <string name="stt_hint">Необязательная короткая таджикская диктовка на телефоне. Модель 69,8 МиБ скачивается по вашему запросу вне активного сеанса. Нажмите «Запись», говорите до 8 секунд, сделайте паузу или нажмите «Стоп». Сначала выключите обычный микрофон активного сеанса. Аудио распознаётся локально. При включённой автоотправке один быстро распознанный непустой текст отправляется в текущий сеанс ChatGPT, не запись.</string>
+    <string name="stt_install">Скачать модель (69,8 МиБ)</string>
+    <string name="stt_remove">Удалить скачанную модель</string>
+    <string name="stt_record">Записать таджикскую речь</string>
+    <string name="stt_stop">Стоп и распознать</string>
+    <string name="stt_auto_send">Автоотправка быстрой диктовки (один раз)</string>
+    <string name="stt_preview">Распознанный текст (можно изменить)</string>
+    <string name="stt_use">Использовать текст (проверить перед отправкой)</string>
+    <string name="stt_ready">Офлайн-модель готова. Нажмите «Запись», когда будете готовы.</string>
+    <string name="stt_no_model">Скачайте модель один раз для офлайн-диктовки.</string>
+    <string name="stt_unsupported">Этот движок требует поддерживаемый Android ARM64. Облачная замена не используется.</string>
+    <string name="stt_install_outside_session">Сначала завершите активный сеанс. Установите модель в настройках помощника вне сеанса.</string>
+    <string name="stt_use_text_entry">Сеанс активен. Откройте его поле ввода и выключите микрофон для диктовки.</string>
+    <string name="stt_mute_first">Отключите микрофон активного сеанса и дождитесь окончания ответа помощника. Запись не началась.</string>
+    <string name="stt_close_recording_first">Остановите или закройте локальную диктовку перед включением обычного микрофона.</string>
+    <string name="stt_preparing">Проверка и подготовка офлайн-модели…</string>
+    <string name="stt_recording">Локальная запись. Сделайте паузу или нажмите «Стоп».</string>
+    <string name="stt_decoding">Распознавание таджикской речи на устройстве…</string>
+    <string name="stt_no_speech">Речь не распознана. Ничего не отправлено.</string>
+    <string name="stt_preview_ready">Проверьте или измените распознанный текст.</string>
+    <string name="stt_slow_preview">Распознавание было медленнее порога скорости. Автоотправка не выполнена; проверьте текст.</string>
+    <string name="stt_downloading">Скачивание проверяемых файлов модели…</string>
+    <string name="stt_download_progress">Скачивание и проверка: %1$d%%</string>
+    <string name="stt_download_failed">Установка или проверка модели не удалась. Неполная модель не используется. Повторите попытку или проверьте память.</string>
+    <string name="stt_removing">Удаление локальной модели…</string>
+    <string name="stt_cancelling">Отмена…</string>
+    <string name="stt_permission_ready">Микрофон разрешён. Нажмите «Запись», когда готовы.</string>
+    <string name="stt_permission_denied">Нет разрешения на микрофон. Ничего не записано.</string>
+    <string name="stt_session_changed">Исходный сеанс недоступен. Ничего не отправлено.</string>
+    <string name="stt_error">Локальное распознавание не завершилось. Аудио не отправлялось. Проверьте модель, разрешения и память.</string>
+    <string name="stt_metrics">Замер на устройстве: начальная проверка %1$d мс; загрузка модели %2$d мс; распознавание %3$d мс / аудио %4$d мс; локальный RTF %5$.3f. Это не задержка сервера.</string>
+    <string name="stt_attribution">Alpha Cephei Vosk Tajik v0.61, int8 от krut42 (Apache-2.0), локальный движок sherpa-onnx v1.13.8. Первая загрузка может занять несколько секунд. Скорость измеряется на устройстве.</string>
+</resources>

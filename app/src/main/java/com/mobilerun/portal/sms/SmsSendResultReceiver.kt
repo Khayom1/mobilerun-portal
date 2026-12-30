@@ -142,8 +142,8 @@ class SmsSendResultReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_SMS_SENT = "com.mobilerun.portal.sms.SENT"
-        const val ACTION_SMS_DELIVERED = "com.mobilerun.portal.sms.DELIVERED"
+        const val ACTION_SMS_SENT = "com.khayom.missminutes.sms.SENT"
+        const val ACTION_SMS_DELIVERED = "com.khayom.missminutes.sms.DELIVERED"
         const val EXTRA_MESSAGE_ID = "message_id"
         const val EXTRA_PART_INDEX = "part_index"
         const val EXTRA_CALLBACK_TOKEN = "callback_token"
