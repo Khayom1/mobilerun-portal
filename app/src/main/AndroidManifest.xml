@@ -159,6 +159,9 @@
             android:theme="@style/Theme.Transparent" />
 
         <activity
+            android:name=".modes.AssistantModesActivity"
+            android:exported="false" android:label="@string/mode_title" />
+        <activity
             android:name=".assistant.AssistantSettingsActivity"
             android:exported="false"
             android:label="@string/settings_assistant_entry_title" />

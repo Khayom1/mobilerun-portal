@@ -642,6 +642,44 @@ class SkydiveSessionTest {
     }
 
     @Test
+    fun voiceModeInstructionPrecedesActivationAndIsSentExactlyOnce() {
+        val rig = Rig()
+        rig.session.start("Selected mode: Study")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        rig.receive("""{"type":"session.created","session":{"id":"sess"}}""")
+        val initial = rig.sent.single()
+        assertEquals("input.text.append", initial.getString("type"))
+        assertEquals("Selected mode: Study", initial.getString("text"))
+        assertEquals(0, rig.activations)
+        rig.receive("""{"type":"input.accepted","client_event_id":"wrong"}""")
+        assertEquals(0, rig.activations)
+        rig.picture(1L)
+        rig.ready(1L to move(1, 1))
+        assertEquals(listOf("skipped"), rig.results())
+        rig.receive(JSONObject().put("type", "input.accepted")
+            .put("client_event_id", initial.getString("event_id"))
+            .put("submission_id", initial.getString("submission_id")).toString())
+        assertEquals(1, rig.activations)
+        rig.session.stop()
+        assertTrue(rig.session.closed)
+        assertFalse(rig.session.say("old mode"))
+        val next = Rig()
+        next.start()
+        assertEquals(1, next.activations)
+        assertTrue(next.sent.none { it.optString("type") == "input.text.append" })
+    }
+
+    @Test
+    fun mismatchedSessionDoesNotReceiveModeInstruction() {
+        val rig = Rig()
+        rig.session.start("Private mode")
+        rig.receive("""{"type":"session.created","session":{"id":"other"}}""")
+        assertTrue(rig.session.closed)
+        assertEquals(0, rig.activations)
+        assertTrue(rig.sent.none { it.optString("type") == "input.text.append" })
+    }
+
+    @Test
     fun steeringSkipsCommandsUntilReceived() {
         val rig = Rig()
         rig.start()

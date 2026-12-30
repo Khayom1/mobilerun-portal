@@ -21,6 +21,12 @@ import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.mobilerun.portal.R
+import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.AssistantModesActivity
+import com.mobilerun.portal.modes.ModeBook
+import com.mobilerun.portal.modes.ModeLaunchRequest
+import com.mobilerun.portal.modes.ModeStore
+import com.mobilerun.portal.skydive.SkydiveService
 
 /** No service, boot receiver, silent permission grant, or cloud recognizer. */
 class AssistantSettingsActivity : AppCompatActivity() {
@@ -38,6 +44,7 @@ class AssistantSettingsActivity : AppCompatActivity() {
     private var generation = 0
     private var attempts = 0
     private var autoSupportChecked = false
+    private var wakeModes = ModeBook()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,12 +67,16 @@ class AssistantSettingsActivity : AppCompatActivity() {
         auto.setOnClickListener { saveSpeech("auto") }
         en.setOnClickListener { saveSpeech("en") }
         ru.setOnClickListener { saveSpeech("ru") }
+        findViewById<View>(R.id.assistant_modes).setOnClickListener {
+            startActivity(Intent(this, AssistantModesActivity::class.java))
+        }
         findViewById<View>(R.id.assistant_back).setOnClickListener { finish() }
         roleButton.setOnClickListener { chooseRole() }
         findViewById<View>(R.id.assistant_system_settings).setOnClickListener { openRoleSettings() }
         findViewById<View>(R.id.assistant_manual).setOnClickListener { openAssistant() }
         wakeButton.setOnClickListener {
             if (armed) stopWake(R.string.assistant_idle)
+            else if (SkydiveService.hasSession()) wakeStatus.setText(R.string.mode_stop_hint)
             else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MIC_REQUEST)
             } else armWake()
@@ -148,6 +159,14 @@ class AssistantSettingsActivity : AppCompatActivity() {
             wakeStatus.setText(R.string.assistant_no_engine)
             return
         }
+        if (SkydiveService.hasSession()) {
+            wakeStatus.setText(R.string.mode_stop_hint)
+            return
+        }
+        wakeModes = runCatching { ModeStore.read(this) }.getOrElse {
+            wakeStatus.setText(R.string.mode_storage_error)
+            return
+        }
         armed = true
         attempts = 0
         autoSupportChecked = false
@@ -180,7 +199,7 @@ class AssistantSettingsActivity : AppCompatActivity() {
             val hints = if (automatic) WakePhrase.aliases else WakePhrase.aliases.filter {
                 if (en.isChecked) it.first() == 'm' else it.first() != 'm'
             }
-            request.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(hints))
+            request.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(hints + wakeModes.hints()))
         }
         if (automatic && Build.VERSION.SDK_INT >= 34) {
             request.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
@@ -205,7 +224,9 @@ class AssistantSettingsActivity : AppCompatActivity() {
             override fun onResults(results: Bundle?) {
                 if (!current()) return
                 val phrase = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                val mode = wakeModes.match(phrase)
                 when {
+                    mode != null -> openAssistant(mode)
                     WakePhrase.matches(phrase) -> openAssistant()
                     unverifiableSwitch() -> fallbackFromAuto()
                     else -> retry()
@@ -278,10 +299,10 @@ class AssistantSettingsActivity : AppCompatActivity() {
         saveSpeech(if (en.isChecked) "en" else "ru")
     }
 
-    private fun openAssistant() {
+    private fun openAssistant(mode: AssistantMode? = null) {
         if (!resumed) return
         stopWake(R.string.assistant_idle)
-        startActivity(Intent(this, AssistantLaunchActivity::class.java))
+        startActivity(if (mode == null) Intent(this, AssistantLaunchActivity::class.java) else ModeLaunchRequest.intent(this, mode))
     }
 
     private fun releaseRecognizer() {
@@ -296,6 +317,7 @@ class AssistantSettingsActivity : AppCompatActivity() {
 
     private fun stopWake(message: Int) {
         armed = false
+        wakeModes = ModeBook()
         handler.removeCallbacksAndMessages(null)
         releaseRecognizer()
         auto.isEnabled = true

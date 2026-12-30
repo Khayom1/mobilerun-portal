@@ -117,7 +117,7 @@ internal class SkydiveSession(
 
     private val hasPointer get() = !pointerX.isNaN()
 
-    /** Starts the handshake. A typed session sends [text] once the server says hello. */
+    /** Starts the handshake. A supplied initial instruction gates both voice and typed activation. */
     fun start(text: String?) {
         initialText = text?.trim()?.takeIf { it.isNotEmpty() }
         handshake = link.after(HANDSHAKE_MS) { end("ChatGPT didn't respond", false) }
@@ -199,6 +199,7 @@ internal class SkydiveSession(
         laterFlush?.invoke()
         laterFlush = null
         closed = true
+        initialText = null
         handshake?.invoke()
         pending?.cancel?.invoke()
         if (sendClose && (active || pending != null)) link.send(JSONObject().put("type", "session.close").put("event_id", newId()))
@@ -207,11 +208,16 @@ internal class SkydiveSession(
     }
 
     private fun onCreated(m: JSONObject) {
+        if (created) return
         val id = m.optJSONObject("session")?.optString("id")
-        if (id != sessionId) link.log("Session id differs from the answer")
-        created = true
         val text = initialText
-        if (voice || text == null) activate() else if (!say(text)) end("Couldn't send the task", false)
+        initialText = null
+        if (id != sessionId) {
+            link.log("Session id differs from the answer")
+            if (text != null) return end("ChatGPT returned a different session", false)
+        }
+        created = true
+        if (text == null) activate() else if (!say(text)) end("Couldn't send the task", false)
     }
 
     private fun activate() {
@@ -256,7 +262,7 @@ internal class SkydiveSession(
 
     private fun onLabel(m: JSONObject) {
         output()
-        if (safetyCheck != null || pending != null) return
+        if (!active || safetyCheck != null || pending != null) return
         val label = m.opt("label")
         val text = (m.optJSONObject("label")?.optString("text") ?: (label as? String) ?: m.optString("text")).trim()
         if (text.isEmpty() || text.length > 8192) return
@@ -368,7 +374,7 @@ internal class SkydiveSession(
                 terminal(r.id, type)
                 continue
             }
-            if (r.epoch < epoch || pending != null || safetyCheck != null) {
+            if (!active || r.epoch < epoch || pending != null || safetyCheck != null) {
                 endRuns()
                 result(r.id, Status.SKIPPED)
                 continue

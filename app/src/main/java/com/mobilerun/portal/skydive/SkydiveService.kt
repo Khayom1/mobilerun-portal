@@ -24,6 +24,8 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import com.mobilerun.portal.BuildConfig
 import com.mobilerun.portal.R
+import com.mobilerun.portal.modes.AssistantMode
+import com.mobilerun.portal.modes.ModeStore
 import com.mobilerun.portal.service.MobilerunAccessibilityService
 import com.mobilerun.portal.ui.MainActivity
 import org.json.JSONObject
@@ -40,6 +42,8 @@ class SkydiveService : Service() {
         private const val ACTION_SAY = "com.mobilerun.portal.skydive.SAY"
         private const val EXTRA_PROJECTION = "projection"
         private const val EXTRA_TEXT = "text"
+        private const val EXTRA_MODE_ID = "mode_id"
+        private const val EXTRA_MODE_REVISION = "mode_revision"
         private const val MAX_SESSION_MS = 30 * 60_000L
         private val HEADSETS = setOf(
             AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
@@ -48,13 +52,17 @@ class SkydiveService : Service() {
 
         @Volatile private var current: SkydiveService? = null
 
-        fun start(context: Context, projection: Intent) {
+        fun hasSession() = current != null || SkydiveState.running
+
+        internal fun start(context: Context, projection: Intent, mode: AssistantMode? = null) {
             context.startForegroundService(Intent(context, SkydiveService::class.java)
                 .setAction(ACTION_START)
-                .putExtra(EXTRA_PROJECTION, projection))
+                .putExtra(EXTRA_PROJECTION, projection)
+                .putExtra(EXTRA_MODE_ID, mode?.id).putExtra(EXTRA_MODE_REVISION, mode?.revision))
         }
 
         fun stop(context: Context) {
+            ModeStore.clearRuntime()
             if (current == null) return SkydiveState.set(SkydiveState.Phase.Idle)
             context.startService(Intent(context, SkydiveService::class.java).setAction(ACTION_STOP))
         }
@@ -97,6 +105,7 @@ class SkydiveService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                ModeStore.clearRuntime()
                 if (!started) stopSelf()
                 cancelled = true
                 if (started && session == null) abandonSetup()
@@ -116,6 +125,7 @@ class SkydiveService : Service() {
     private fun begin(intent: Intent) {
         if (started) {
             // The previous session is still shutting down: keep the foreground promise, then ask again once it has gone.
+            if (intent.getStringExtra(EXTRA_MODE_ID) != null) return // Mode must never reuse a running or closing service.
             if (finished || cancelled) {
                 goForeground()
                 main.postDelayed({ startForegroundService(intent) }, 400)
@@ -128,6 +138,13 @@ class SkydiveService : Service() {
         SkydiveState.set(SkydiveState.Phase.Connecting)
         val projection = intent.getParcelableExtra<Intent>(EXTRA_PROJECTION)
         val service = MobilerunAccessibilityService.getInstance()
+        val book = runCatching { ModeStore.read(this) }.getOrNull()
+        val mode = book?.active
+        if (book == null || mode?.id != intent.getStringExtra(EXTRA_MODE_ID) ||
+            mode?.revision != intent.getStringExtra(EXTRA_MODE_REVISION)) {
+            worker.post { finish(portalText(R.string.mode_storage_error), false, userStop = false) }
+            return
+        }
         if (projection == null || service == null) {
             worker.post { finish(portalText(R.string.skydive_error_accessibility), false, userStop = false) }
             return
@@ -138,7 +155,7 @@ class SkydiveService : Service() {
         view.show()
         view.setStatus(portalText(R.string.skydive_connecting))
         view.setMic(true, muted)
-        worker.post { connect(service, view, projection) }
+        worker.post { connect(service, view, projection, mode?.prompt()) }
     }
 
     private fun goForeground() = startForeground(NOTIFICATION_ID, notification(portalText(R.string.skydive_connecting)),
@@ -153,7 +170,7 @@ class SkydiveService : Service() {
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
-    private fun connect(service: AccessibilityService, view: SkydiveOverlay, projection: Intent) {
+    private fun connect(service: AccessibilityService, view: SkydiveOverlay, projection: Intent, initialText: String?) {
         try {
             var token = ChatGptAccount.accessToken(this)
             if (SkydiveState.speakReplies(this)) PhononModel.fetch(this)
@@ -175,7 +192,7 @@ class SkydiveService : Service() {
             link.answer(answer.sdp)
             val s = SkydiveSession(true, answer.sessionId, pictures, DeviceHands(service, view, worker), sessionLink)
             session = s
-            s.start(null)
+            s.start(initialText)
         } catch (e: Exception) {
             when {
                 cancelled -> finish(null, false, userStop = true)
@@ -334,7 +351,7 @@ class SkydiveService : Service() {
 
     /** The microphone rests while a reply is read aloud if the user chose to pause it. */
     private fun applyMic() {
-        val on = !muted && !(speaking && !SkydiveState.keepListening(this))
+        val on = session?.active == true && !muted && !(speaking && !SkydiveState.keepListening(this))
         peer?.setMicOn(on)
         Log.d(TAG, "Mic ${if (on) "on" else "off"}${if (speaking) " (speaking)" else ""}")
     }
@@ -352,6 +369,7 @@ class SkydiveService : Service() {
     private fun finish(message: String?, accessDenied: Boolean, userStop: Boolean) {
         if (finished) return
         finished = true
+        ModeStore.clearRuntime()
         worker.removeCallbacksAndMessages(null)
         // That may have dropped onDestroy's quit: the thread must still end.
         if (destroyed) thread.quitSafely()
@@ -375,6 +393,7 @@ class SkydiveService : Service() {
 
     override fun onDestroy() {
         destroyed = true
+        ModeStore.clearRuntime()
         worker.post {
             if (!finished) finish(null, false, userStop = true)
             thread.quitSafely()

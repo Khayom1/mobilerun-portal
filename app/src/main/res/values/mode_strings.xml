@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_title">Modes</string>
+    <string name="mode_privacy_hint">Create a mode with its own wake key and instructions. Say the key alone or after “Miss Minutes” on the listening screen. A mode starts a fresh session only after your confirmation. Stopping clears the active mode and local session context; definitions stay on this device. ChatGPT may still retain server-side memory or history.</string>
+    <string name="mode_new">New mode</string>
+    <string name="mode_off">Stop mode</string>
+    <string name="mode_none">No active mode</string>
+    <string name="mode_empty">No saved modes yet</string>
+    <string name="mode_active">Active: %1$s</string>
+    <string name="mode_active_badge">ACTIVE</string>
+    <string name="mode_wake_label">Wake key: %1$s</string>
+    <string name="mode_use">Activate in a new session</string>
+    <string name="mode_edit">Edit mode</string>
+    <string name="mode_delete">Delete mode</string>
+    <string name="mode_delete_confirm">Delete the saved definition of %1$s?</string>
+    <string name="mode_save">Save mode</string>
+    <string name="mode_name">Mode name</string>
+    <string name="mode_key">Unique wake key (words)</string>
+    <string name="mode_instructions">Private instructions for this mode</string>
+    <string name="mode_error_name">Enter a name of 1–80 characters.</string>
+    <string name="mode_error_wake">Enter a wake key of 2–80 letters, numbers or spaces.</string>
+    <string name="mode_error_collision">That wake key is already used or reserved. Enter another.</string>
+    <string name="mode_error_instructions">Enter instructions of 1–7000 characters.</string>
+    <string name="mode_error_limit">Up to 20 modes can be saved.</string>
+    <string name="mode_storage_error">The mode could not be read or saved, or changed before confirmation. No new session was started. Try again.</string>
+    <string name="mode_launch_details">Selected mode: %1$s\n\nInstructions sent to ChatGPT once in this new session:\n%2$s\n\nLocal mode context is discarded when the session ends; ChatGPT’s server-side history and memory are not controlled by this app.</string>
+    <string name="mode_stop">Stop current session</string>
+    <string name="mode_stop_title">Switch requires stopping the current session</string>
+    <string name="mode_stop_hint">Stop the current session first. Its local mode context will be cleared. After it closes, activate your chosen mode again with a fresh confirmation.</string>
+    <string name="mode_stopping">Stopping. When the session closes, choose a mode again.</string>
+</resources>

@@ -5,6 +5,12 @@
         android:orientation="vertical" android:padding="20dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/assistant_launch_disclosure" android:textSize="16sp"/>
+        <TextView android:id="@+id/mode_launch_details" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textSize="16sp" android:visibility="gone"/>
+        <TextView android:id="@+id/mode_launch_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:textSize="16sp" android:visibility="gone" android:accessibilityLiveRegion="polite"/>
         <Button android:id="@+id/assistant_continue" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:minHeight="48dp" android:text="@string/assistant_continue"/>

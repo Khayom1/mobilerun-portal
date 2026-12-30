@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_title">Режимы</string>
+    <string name="mode_privacy_hint">Создайте режим с голосовым ключом и инструкциями. На экране прослушивания произнесите ключ отдельно или после «Мисс Минутка». Новый сеанс начинается после подтверждения. Остановка очищает активный режим и локальный контекст сеанса; определения остаются на устройстве. ChatGPT может сохранять историю и память на сервере.</string>
+    <string name="mode_new">Новый режим</string>
+    <string name="mode_off">Выключить режим</string>
+    <string name="mode_none">Нет активного режима</string>
+    <string name="mode_empty">Пока нет сохранённых режимов</string>
+    <string name="mode_active">Активен: %1$s</string>
+    <string name="mode_active_badge">АКТИВЕН</string>
+    <string name="mode_wake_label">Голосовой ключ: %1$s</string>
+    <string name="mode_use">Активировать в новом сеансе</string>
+    <string name="mode_edit">Изменить режим</string>
+    <string name="mode_delete">Удалить режим</string>
+    <string name="mode_delete_confirm">Удалить сохранённое определение %1$s?</string>
+    <string name="mode_save">Сохранить режим</string>
+    <string name="mode_name">Название режима</string>
+    <string name="mode_key">Уникальный голосовой ключ (слова)</string>
+    <string name="mode_instructions">Личные инструкции этого режима</string>
+    <string name="mode_error_name">Введите название (1–80 символов).</string>
+    <string name="mode_error_wake">Введите ключ из 2–80 букв, цифр и пробелов.</string>
+    <string name="mode_error_collision">Этот голосовой ключ занят или зарезервирован. Введите другой.</string>
+    <string name="mode_error_instructions">Введите инструкции (1–7000 символов).</string>
+    <string name="mode_error_limit">Можно сохранить до 20 режимов.</string>
+    <string name="mode_storage_error">Не удалось прочитать или сохранить режим либо он изменился до подтверждения. Новый сеанс не запущен. Попробуйте снова.</string>
+    <string name="mode_launch_details">Выбранный режим: %1$s\n\nИнструкции будут отправлены ChatGPT один раз в новом сеансе:\n%2$s\n\nЛокальный контекст режима удаляется при завершении; этот телефон не управляет памятью и историей ChatGPT на сервере.</string>
+    <string name="mode_stop">Остановить текущий сеанс</string>
+    <string name="mode_stop_title">Для переключения нужно остановить текущий сеанс</string>
+    <string name="mode_stop_hint">Сначала остановите текущий сеанс. Его локальный контекст будет очищен. После завершения снова активируйте выбранный режим с новым подтверждением.</string>
+    <string name="mode_stopping">Остановка. После закрытия сеанса выберите режим снова.</string>
+</resources>

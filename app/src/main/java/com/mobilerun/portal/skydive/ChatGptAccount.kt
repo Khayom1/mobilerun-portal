@@ -230,6 +230,7 @@ internal object ChatGptAccount {
     }
 
     fun signOut(context: Context) {
+        com.mobilerun.portal.modes.ModeStore.clearRuntime()
         synchronized(store) {
             signOuts++
             cached = null

@@ -7,9 +7,10 @@ import java.util.Locale
 internal object WakePhrase {
     val aliases = listOf("miss minutes", "мисс минутка", "мисс минут")
     private val separators = Regex("[\\p{P}\\p{Z}\\s]+")
-    fun matches(transcript: String?): Boolean {
-        if (transcript.isNullOrBlank()) return false
+    fun normalize(transcript: String?): String {
+        if (transcript.isNullOrBlank()) return ""
         val plain = Normalizer.normalize(transcript, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
-        return plain.replace(separators, " ").trim() in aliases
+        return plain.replace(separators, " ").trim()
     }
+    fun matches(transcript: String?) = normalize(transcript) in aliases
 }
